@@ -87,6 +87,9 @@ dependencies and configs, installed with Bun when it holds `bun.lock` and npm
 when it holds `package-lock.json`, so CI checks the same rules as its local
 hooks.
 
+`lint.yaml` checks out the triggering commit, or `ref`, one commit deep unless
+`fetch-depth` asks for more; `0` fetches the whole history.
+
 ## Composite actions
 
 Each lint action runs as steps inside the caller's job, so a repository's own

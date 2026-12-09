@@ -88,7 +88,9 @@ when it holds `package-lock.json`, so CI checks the same rules as its local
 hooks.
 
 `lint.yaml` checks out the triggering commit, or `ref`, one commit deep unless
-`fetch-depth` asks for more; `0` fetches the whole history.
+`fetch-depth` asks for more; `0` fetches the whole history. `apt-packages`
+names Ubuntu packages, separated by spaces, to install before the toolchain,
+for a script that needs tools mise does not provide.
 
 ## Composite actions
 

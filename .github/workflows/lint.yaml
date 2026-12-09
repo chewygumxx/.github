@@ -10,14 +10,15 @@
 
 # Reusable: installs the caller's mise toolchain and its packages, with Bun
 # or npm as its lockfile says, then runs one of its package scripts. Triggers
-# and concurrency belong to the caller. A script that reads the history
-# asks for more of it:
+# and concurrency belong to the caller. A script that needs more of the
+# history, or tools mise does not install, asks for them:
 #
 #   jobs:
 #       check:
 #           uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
 #           with:
 #               fetch-depth: 0
+#               apt-packages: lua-check zsh
 
 name: Lint
 
@@ -36,6 +37,10 @@ on:
                 description: Commits of history to fetch; 0 for all of it
                 type: number
                 default: 1
+            apt-packages:
+                description: Ubuntu packages to install with apt, separated by spaces
+                type: string
+                default: ""
 
 permissions:
     contents: read
@@ -51,6 +56,15 @@ jobs:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ inputs.fetch-depth }}
                   persist-credentials: false
+
+            - name: Install System Packages
+              if: inputs.apt-packages != ''
+              env:
+                  PACKAGES: ${{ inputs.apt-packages }}
+              run: |
+                  read -ra packages <<<"$PACKAGES"
+                  sudo apt-get update
+                  sudo apt-get install -y "${packages[@]}"
 
             - name: Setup Toolchain
               uses: jdx/mise-action@v5

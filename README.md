@@ -97,16 +97,16 @@ for a script that needs tools mise does not provide.
 Each lint action runs as steps inside the caller's job, so a repository's own
 job can combine them with its own steps.
 
-| Action                      | Checks                                                       |
-| --------------------------- | ------------------------------------------------------------ |
-| `actions/detect`            | which kinds of file are tracked, and changed, as outputs     |
-| `actions/lint-actions`      | workflows with actionlint, and their scripts with shellcheck |
-| `actions/lint-shell`        | sh, bash, dash and ksh scripts with shellcheck and shfmt     |
-| `actions/lint-zsh`          | zsh scripts with shuck                                       |
-| `actions/lint-toml`         | TOML formatting and lint with tombi                          |
-| `actions/lint-yaml`         | YAML formatting with prettier, and lint with yamllint        |
-| `actions/lint-editorconfig` | files against `.editorconfig`, except indent size            |
-| `actions/lint-emdash`       | tracked text files for em dashes (U+2014)                    |
+| Action                      | Checks                                                                |
+| --------------------------- | --------------------------------------------------------------------- |
+| `actions/detect`            | which kinds of file are tracked, and changed, as outputs              |
+| `actions/lint-actions`      | workflows and actions with jactionlint, their scripts with shellcheck |
+| `actions/lint-shell`        | sh, bash, dash and ksh scripts with shellcheck and shfmt              |
+| `actions/lint-zsh`          | zsh scripts with shuck                                                |
+| `actions/lint-toml`         | TOML formatting and lint with tombi                                   |
+| `actions/lint-yaml`         | YAML formatting with prettier, and lint with yamllint                 |
+| `actions/lint-editorconfig` | files against `.editorconfig`, except indent size                     |
+| `actions/lint-emdash`       | tracked text files for em dashes (U+2014)                             |
 
 ```yaml
 steps:
@@ -152,9 +152,13 @@ that needs it fetches it from the npm registry while its linter runs: the
 version `bun.lock` resolves, checked against the lock's integrity hash, or the
 latest without a lock. `lint-yaml` supplies `prettier-config` and
 `yamllint-config`. `lint-shell` passes `shellcheck-config` to shellcheck with
-`--rcfile`, and `lint-actions` passes `actionlint-config` to actionlint with
-`-config-file`, as the repository's own scripts do, unless it has a
-`.shellcheckrc` or `.github/actionlint.yaml` of its own.
+`--rcfile`, and `lint-actions` passes `jactionlint-config` to jactionlint with
+`--config-file`, as hk-config's steps do, unless the repository has a
+`.shellcheckrc` or `.github/jactionlint.yaml` of its own. Without either
+jactionlint configuration, `lint-actions` runs the `correctness` profile,
+actionlint's checks, which a `.github/actionlint.yaml` may still configure.
+jactionlint gives shellcheck the repository's own `.shellcheckrc` for `run:`
+scripts, and no rc file without one.
 
 editorconfig-checker skips indent size by default: YAML sequences, Markdown list
 continuations and verbatim licence text all break it, and formatters already
@@ -170,8 +174,8 @@ on every later push, whether or not that push touches them, until a run
 passes. A lint is skipped when nothing of its kind changed, and otherwise
 given only the changed files, except that a change to a file configuring it,
 such as `.editorconfig`, `.yamllint.yaml` or `package.json`, checks every file.
-`actions/lib/scope.sh` lists those files for each lint, and actionlint checks
-every workflow whenever any workflow or action changes.
+`actions/lib/scope.sh` lists those files for each lint, and jactionlint checks
+every workflow and action whenever any workflow or action changes.
 
 Everything is checked on `workflow_dispatch`, on the first push of a branch,
 under act, and whenever the last passing commit cannot be found: when the

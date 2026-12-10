@@ -10,9 +10,11 @@
 
 name: Lint Workflows
 description: >-
-    Runs actionlint over the repository's workflows, with shellcheck checking
-    their `run:` scripts. Configure it with `.github/actionlint.yaml`, or by
-    declaring `@chewygumxx/actionlint-config`.
+    Runs jactionlint over the repository's workflows, composite actions and
+    Dependabot configuration, with shellcheck checking their `run:` scripts.
+    Configure it with `.github/jactionlint.yaml`, or by declaring
+    `@chewygumxx/jactionlint-config`; without either, it runs the
+    `correctness` profile, actionlint's checks.
 
 inputs:
     base:
@@ -45,12 +47,12 @@ runs:
               working_directory: ${{ github.action_path }}/..
               cache_key_prefix: chewygumxx-lint
 
-        - name: Install actionlint
+        - name: Install jactionlint
           if: steps.scope.outputs.scope != 'none'
           shell: bash
-          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" aqua:rhysd/actionlint aqua:koalaman/shellcheck'
+          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" aqua:jdx/jactionlint aqua:koalaman/shellcheck'
 
         - name: Lint
           if: steps.scope.outputs.scope != 'none'
           shell: bash
-          run: '"$GITHUB_ACTION_PATH/../lib/actionlint.sh"'
+          run: '"$GITHUB_ACTION_PATH/../lib/jactionlint.sh"'

@@ -48,9 +48,11 @@ shuck_configured() { [[ -n $(git ls-files -- .shuck.toml shuck.toml) ]]; }
 # bun.lock resolves (see shared-config.sh).
 case $kind in
 actions)
-    # actionlint checks a workflow against the workflows and actions it
+    # jactionlint checks a workflow against the workflows and actions it
     # calls, so any change to one checks them all.
-    config=(.github/workflows .github/actionlint.yaml .github/actionlint.yml
+    config=(.github/workflows .github/jactionlint.yaml .github/jactionlint.yml
+        .github/actionlint.yaml .github/actionlint.yml
+        .github/dependabot.yml .github/dependabot.yaml
         action.yml action.yaml '*/action.yml' '*/action.yaml'
         .shellcheckrc shellcheckrc package.json bun.lock)
     list=("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml')

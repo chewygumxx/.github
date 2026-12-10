@@ -1,0 +1,14 @@
+# vim:set expandtab shiftwidth=4 filetype=conf:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/.shellcheckrc
+#
+#
+
+# The lint scripts source actions/lib/shared-config.sh by its path from the
+# repository's root. Follow it even when only a script that sources it is
+# checked, as the changed-file lint does.
+external-sources=true

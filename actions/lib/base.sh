@@ -26,6 +26,7 @@
 # TOKEN. Under act (ACT set) it prints nothing: act lints the working tree,
 # whose uncommitted changes no diff of HEAD sees.
 
+# shellcheck disable=SC2154 # The detect action passes these in the environment.
 set -euo pipefail
 
 full() {

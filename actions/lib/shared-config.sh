@@ -71,8 +71,8 @@ supply() {
     tgz=$(mktemp)
     shared_created+=("$created" "$tgz")
     curl -fsSL --retry 3 -o "$tgz" "$tarball"
-    digest=$(openssl dgst -sha512 -binary "$tgz")
-    digest=$(base64 -w 0 <<<"$digest")
+    # shellcheck disable=SC2312 # Every caller sets pipefail.
+    digest=$(openssl dgst -sha512 -binary "$tgz" | base64 -w 0)
     if [[ sha512-$digest != "$integrity" ]]; then
         echo "::error::$name@$version does not match its integrity $integrity" >&2
         exit 1

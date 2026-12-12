@@ -25,5 +25,5 @@ if [[ -n ${LINT_BASE-} ]]; then
 else
     git ls-files -z -- "$@"
 fi | while IFS= read -r -d '' file; do
-    [ -L "$file" ] || printf '%s\0' "$file"
+    [[ -L $file ]] || printf '%s\0' "$file"
 done

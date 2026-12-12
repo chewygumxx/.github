@@ -35,6 +35,7 @@ family() {
     zshrc | zshenv | zprofile | zlogin | zlogout) echo zsh && return ;;
     *.sh | *.bash | *.ksh) echo sh && return ;;
     *.*) return ;;
+    *) ;;
     esac
 
     line=$(head -n 1 -- "$file")
@@ -43,6 +44,7 @@ family() {
     '#!'*/sh | '#!'*/sh' '* | '#!'*[/\ ]bash* | '#!'*[/\ ]dash* | '#!'*[/\ ]ksh*)
         echo sh && return
         ;;
+    *) ;;
     esac
 
     line=$(head -n 5 -- "$file" && tail -n 5 -- "$file")
@@ -51,11 +53,13 @@ family() {
     case $line in
     *=zsh) echo zsh ;;
     *=sh | *=bash) echo sh ;;
+    *) ;;
     esac
 }
 
 "$(dirname "$0")/tracked.sh" | while IFS= read -r -d '' file; do
-    if [ "$(family "$file" 2>/dev/null)" = "$want" ]; then
+    kind=$(family "$file" 2>/dev/null) || kind=
+    if [[ $kind == "$want" ]]; then
         printf '%s\0' "$file"
     fi
 done

@@ -28,15 +28,21 @@ set -euo pipefail
 
 lib=$(cd "$(dirname "$0")" && pwd)
 
+# shellcheck disable=SC2312 # wait checks each substitution's status.
 mapfile -d '' files < <("$lib/filetype.sh" zsh)
+wait "$!"
+
+configured=$(git ls-files -- .shuck.toml shuck.toml)
 
 status=0
-if [ -n "$(git ls-files -- .shuck.toml shuck.toml)" ] && [ -n "${LINT_BASE-}" ]; then
+if [[ -n $configured && -n ${LINT_BASE-} ]]; then
+    # shellcheck disable=SC2312
     mapfile -d '' -O "${#files[@]}" files < <("$lib/filetype.sh" sh)
+    wait "$!"
     ((${#files[@]})) || exit 0
     shuck check --output-format github -- "${files[@]}" || status=1
     shuck format --diff -- "${files[@]}" || status=1
-elif [ -n "$(git ls-files -- .shuck.toml shuck.toml)" ]; then
+elif [[ -n $configured ]]; then
     shuck check --output-format github -- . "${files[@]}" || status=1
     shuck format --diff -- . "${files[@]}" || status=1
 else

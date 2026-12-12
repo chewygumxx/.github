@@ -19,7 +19,9 @@ set -euo pipefail
 
 lib=$(cd "$(dirname "$0")" && pwd)
 
+# shellcheck disable=SC2312 # wait checks the substitution's status.
 mapfile -d '' files < <("$lib/tracked.sh" '*.yaml' '*.yml')
+wait "$!"
 ((${#files[@]})) || exit 0
 
 export YAMLLINT_CONFIG_FILE=$lib/../config/yamllint.yaml

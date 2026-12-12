@@ -21,4 +21,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export MISE_TRUSTED_CONFIG_PATHS=$PWD
 mise install "$@"
+# shellcheck disable=SC2154 # The runner sets GITHUB_PATH.
 mise bin-paths "$@" >>"$GITHUB_PATH"

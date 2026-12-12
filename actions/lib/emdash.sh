@@ -21,7 +21,9 @@ lib=$(cd "$(dirname "$0")" && pwd)
 # git grep given no path searches everything, so an empty change set is done.
 paths=()
 if [[ -n ${LINT_BASE-} ]]; then
+    # shellcheck disable=SC2312 # wait checks the substitution's status.
     mapfile -d '' paths < <("$lib/tracked.sh")
+    wait "$!"
     ((${#paths[@]})) || exit 0
 fi
 
@@ -47,8 +49,9 @@ found=0
 while IFS= read -r -d '' file && IFS= read -r -d '' line &&
     IFS= read -r -d '' column && IFS= read -r text; do
     printf '%s:%s:%s: %s\n' "$file" "$line" "$column" "$text"
+    escaped=$(escape "$file")
     printf '::error file=%s,line=%s,col=%s,title=Em dash::%s\n' \
-        "$(escape "$file")" "$line" "$column" "Em dash (U+2014) is prohibited"
+        "$escaped" "$line" "$column" "Em dash (U+2014) is prohibited"
     found=1
 done <"$matches"
 exit "$found"

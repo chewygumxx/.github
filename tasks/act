@@ -41,7 +41,8 @@ set -euo pipefail
 
 tools=(aqua:nektos/act@0.2.89 aqua:jqlang/jq@1)
 
-cd "$(git rev-parse --show-toplevel)"
+root=$(git rev-parse --show-toplevel)
+cd "$root"
 
 workflow=.github/workflows/${ACT_WORKFLOW:-ci.yaml}
 if [[ ! -f $workflow ]]; then
@@ -56,13 +57,14 @@ ref=$(git symbolic-ref -q HEAD) || ref=HEAD
 # The fork point from the upstream, as GitHub's `before` would be. With
 # nothing unpushed it equals HEAD, an empty range commitlint refuses, so the
 # zero SHA stands in, as for a new branch.
+head=$(git rev-parse HEAD)
 before=$(git merge-base '@{upstream}' HEAD 2>/dev/null) || before=
-if [[ -z $before || $before == "$(git rev-parse HEAD)" ]]; then
+if [[ -z $before || $before == "$head" ]]; then
     before=0000000000000000000000000000000000000000
 fi
 # shellcheck disable=SC2016 # jq expands the $ names, not the shell.
 mise exec "${tools[@]}" -- jq -n \
-    --arg ref "$ref" --arg before "$before" --arg after "$(git rev-parse HEAD)" \
+    --arg ref "$ref" --arg before "$before" --arg after "$head" \
     '{ref: $ref, before: $before, after: $after}' >"$event"
 
 args=()
@@ -93,7 +95,8 @@ args+=(--local-repository "actions/checkout@v7=$stub")
 # checkout stands in for v1, as `self-test` uses `./actions`. A caller can
 # point ACT_GITHUB at a local checkout the same way, to try an unreleased
 # change before v1 moves.
-if [[ $(git remote get-url origin 2>/dev/null) =~ [:/]chewygumxx/\.github(\.git)?$ ]]; then
+origin=$(git remote get-url origin 2>/dev/null) || origin=
+if [[ $origin =~ [:/]chewygumxx/\.github(\.git)?$ ]]; then
     ACT_GITHUB=${ACT_GITHUB:-$PWD}
 fi
 if [[ -n ${ACT_GITHUB-} ]]; then

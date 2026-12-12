@@ -266,15 +266,37 @@ jobs:
             contents: write
 
         steps:
+            # Checks passed for this run's commit alone. If main has moved on,
+            # a release merged since would be published unchecked: the run
+            # for the newer commit, queued behind this one, releases instead.
+            - name: Check This Run Is Main's Tip
+              id: tip
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPOSITORY: ${{ github.repository }}
+                  BRANCH: ${{ github.ref_name }}
+                  CHECKED: ${{ needs.header-sync.outputs.sha || github.sha }}
+              run: |
+                  tip=$(gh api "repos/$REPOSITORY/commits/$BRANCH" --jq .sha)
+                  if [[ $tip == "$CHECKED" ]]; then
+                      echo "current=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "::notice::$BRANCH has moved on to $tip; its own run releases"
+                  fi
+
             - name: Mint App Token
               id: app
+              if: steps.tip.outputs.current == 'true'
               uses: actions/create-github-app-token@v3
               with:
                   client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
                   private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+                  permission-contents: write
+                  permission-pull-requests: write
 
             - name: Release Please
               id: release
+              if: steps.tip.outputs.current == 'true'
               uses: googleapis/release-please-action@v5
               with:
                   token: ${{ steps.app.outputs.token }}
@@ -282,22 +304,37 @@ jobs:
                   manifest-file: .config/release-please-manifest.json
 
             - name: Checkout
-              if: steps.release.outputs.release_created == 'true'
+              if: steps.tip.outputs.current == 'true'
               uses: actions/checkout@v7
               with:
                   fetch-depth: 0
                   persist-credentials: true
 
+            # On every run, not only one that released: a move that failed
+            # once is made by the next run. The major tag goes only forward,
+            # to the highest release of the major the manifest names.
             - name: Move the Major Tag
-              if: steps.release.outputs.release_created == 'true'
-              env:
-                  TAG: ${{ steps.release.outputs.tag_name }}
-                  MAJOR: ${{ steps.release.outputs.major }}
+              if: steps.tip.outputs.current == 'true'
               run: |
                   git fetch --force --tags origin
-                  git tag --force "v$MAJOR" "$TAG^{commit}"
-                  git push --force origin "refs/tags/v$MAJOR"
-                  echo "::notice::v$MAJOR now names $TAG"
+                  version=$(jq -r '.["."]' .config/release-please-manifest.json)
+                  major=${version%%.*}
+                  latest=$(git tag --list "v$major.*.*" --sort=-version:refname | head -n 1)
+                  if [[ -z $latest ]]; then
+                      exit 0
+                  fi
+                  target=$(git rev-parse "$latest^{commit}")
+                  current=$(git rev-parse -q --verify "v$major^{commit}") || current=
+                  if [[ $current == "$target" ]]; then
+                      exit 0
+                  fi
+                  if [[ -n $current ]] && ! git merge-base --is-ancestor "$current" "$target"; then
+                      echo "::error::v$major names $current, which $latest does not follow"
+                      exit 1
+                  fi
+                  git tag --force "v$major" "$target"
+                  git push --force origin "refs/tags/v$major"
+                  echo "::notice::v$major now names $latest"
 
     metadata-sync:
         if: >-

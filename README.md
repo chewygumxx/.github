@@ -54,6 +54,7 @@ jobs:
     uses: chewygumxx/.github/.github/workflows/standard.yaml@v1
     with:
       check: true
+      check-lints: true
       metadata-client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
     secrets:
       metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
@@ -61,9 +62,12 @@ jobs:
 
 `check: true` needs a `check` package script, as a repository built by
 `bun create @chewygumxx/repo` has; leave it off in a repository without
-`package.json`. A repository whose lockfile resolves `@chewygumxx/hk-config`,
-as such a one does, runs every generic lint in its own `check`, with the same
-shared configuration, so `lint-format` runs only the zsh lint for it.
+`package.json`. `check-lints: true` says the repository's `check` runs
+`@chewygumxx/hk-config`'s lint steps, as such a one's does, with the same shared
+configuration, so `lint-format` runs only the zsh lint for it. It is the
+caller's to say, whether `standard` or a job of its own runs `check`: a
+lockfile resolving hk-config does not prove it, as a repository may take a
+subset of the steps.
 
 Repository-specific jobs follow with `needs: standard`. The `sha` output is the
 commit the header sync pushed, if any; `managed` is `"true"` when the lockfile
@@ -71,8 +75,8 @@ resolves hk-config; the `actions`, `shell`, `zsh`, `toml`, `yaml` and
 `editorconfig` outputs report which kinds of file the repository tracks.
 `cancel-in-progress: false` stops a newer run cancelling the header sync
 part-way through its commit. A managed repository whose `standard` leaves
-`check` off gets a notice that a job of its own must run it. Agents
-composing a workflow have the `composing-github-workflows` skill of
+`check-lints` off gets a notice to set it, if its `check` runs the lint steps.
+Agents composing a workflow have the `composing-github-workflows` skill of
 `@chewygumxx/jactionlint-config`.
 
 ## Reusable workflows
@@ -85,7 +89,7 @@ Triggers, `permissions` and `concurrency` belong to the caller.
 | `commitlint.yaml`           | commitlint over the pushed or pull request commit range                                          | `contents: read`, `pull-requests: read` |
 | `sync-header-metadata.yaml` | `actions/sync-headers`, then commits the result; outputs `sha`                                   | `contents: write`                       |
 | `sync-repo-metadata.yaml`   | applies `.repo-metadata.jsonc` to repository settings                                            | input `client-id`, secret `private-key` |
-| `lint-format.yaml`          | the lint actions below, one job per kind of file; only zsh when `managed`                        | `contents: read`                        |
+| `lint-format.yaml`          | the lint actions below, one job per kind of file; only zsh with `check-lints`                    | `contents: read`                        |
 | `lint.yaml`                 | the repository's `bun run <script>` or `npm run <script>`, as its lockfile says, default `check` | `contents: read`                        |
 
 `commitlint.yaml` and `lint.yaml` run the calling repository's own

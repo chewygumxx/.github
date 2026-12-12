@@ -66,6 +66,13 @@ on:
                 description: Reject em dashes (U+2014) in tracked text files
                 type: boolean
                 default: true
+            check:
+                description: >-
+                    Whether the caller runs the repository's `check` script,
+                    which a managed repository's lints are left to; without
+                    it, a managed repository is warned that nothing lints it
+                type: boolean
+                default: true
             editorconfig-args:
                 description: Further arguments for editorconfig-checker
                 type: string
@@ -131,6 +138,15 @@ jobs:
             - name: Detect
               id: detect
               uses: chewygumxx/.github/actions/detect@v1
+
+            - name: Warn of a Missing Check
+              if: steps.detect.outputs.managed == 'true' && !inputs.check
+              run: >-
+                  echo "::warning title=check is off::The lockfile resolves
+                  @chewygumxx/hk-config, so lint-format leaves all but zsh to
+                  the repository's own check script. Unless another job runs
+                  it, nothing lints this repository: set check: true on
+                  standard.yaml."
 
     actions:
         needs: detect

@@ -15,7 +15,10 @@
 #   lint-format    generic lint and format checks, after header-sync and
 #                  against the commit it pushed, of only what changed since
 #                  the last commit known to pass; workflow_dispatch checks
-#                  everything
+#                  everything. A repository built on chewygumxx/shared-config
+#                  gets only the zsh check, as its own `check` runs the rest
+#   check          with `check: true`, the repository's own `check` script
+#                  (lint.yaml) against the commit header-sync pushed
 #   metadata-sync  applies .repo-metadata.jsonc to the repository settings on
 #                  every push to the default branch and on workflow_dispatch,
 #                  so it fails visibly while the App secret or variable is
@@ -34,6 +37,7 @@
 #       standard:
 #           uses: chewygumxx/.github/.github/workflows/standard.yaml@v1
 #           with:
+#               check: true
 #               metadata-client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
 #           secrets:
 #               metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
@@ -62,6 +66,12 @@ on:
                 description: Run generic lint and format checks
                 type: boolean
                 default: true
+            check:
+                description: >-
+                    Run the repository's own `check` package script, as
+                    lint.yaml does, after header-sync
+                type: boolean
+                default: false
             yaml:
                 description: >-
                     Check YAML with prettier and yamllint in lint-format; turn
@@ -98,6 +108,11 @@ on:
                     Commit pushed by header-sync, or empty when it pushed
                     nothing; pass to actions/checkout as `ref`.
                 value: ${{ jobs.header-sync.outputs.sha }}
+            managed:
+                description: >-
+                    "true" when the repository's lockfile resolves
+                    @chewygumxx/hk-config, whose `check` lints all but zsh
+                value: ${{ jobs.lint-format.outputs.managed }}
             actions:
                 description: '"true" when workflows are tracked'
                 value: ${{ jobs.lint-format.outputs.actions }}
@@ -147,6 +162,16 @@ jobs:
             editorconfig-args: ${{ inputs.editorconfig-args }}
             yaml: ${{ inputs.yaml }}
             emdash: ${{ inputs.emdash }}
+
+    # Like lint-format, after header-sync and against the commit it pushed.
+    check:
+        needs: header-sync
+        if: ${{ !cancelled() && inputs.check }}
+        permissions:
+            contents: read
+        uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
+        with:
+            ref: ${{ needs.header-sync.outputs.sha }}
 
     metadata-sync:
         if: >-

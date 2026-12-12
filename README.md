@@ -71,7 +71,7 @@ resolves hk-config; the `actions`, `shell`, `zsh`, `toml`, `yaml` and
 `editorconfig` outputs report which kinds of file the repository tracks.
 `cancel-in-progress: false` stops a newer run cancelling the header sync
 part-way through its commit. A managed repository whose `standard` leaves
-`check` off is warned, as nothing in `standard` then lints it. Agents
+`check` off gets a notice that a job of its own must run it. Agents
 composing a workflow have the `composing-github-workflows` skill of
 `@chewygumxx/jactionlint-config`.
 

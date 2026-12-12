@@ -70,7 +70,7 @@ on:
                 description: >-
                     Whether the caller runs the repository's `check` script,
                     which a managed repository's lints are left to; without
-                    it, a managed repository is warned that nothing lints it
+                    it, a notice says a job of the caller's must
                 type: boolean
                 default: true
             editorconfig-args:
@@ -139,14 +139,15 @@ jobs:
               id: detect
               uses: chewygumxx/.github/actions/detect@v1
 
-            - name: Warn of a Missing Check
+            # A notice, not a warning: a repository with its own check job,
+            # such as one that varies its script or ref, is linted rightly.
+            - name: Note Who Lints
               if: steps.detect.outputs.managed == 'true' && !inputs.check
               run: >-
-                  echo "::warning title=check is off::The lockfile resolves
+                  echo "::notice title=Linted by check::The lockfile resolves
                   @chewygumxx/hk-config, so lint-format leaves all but zsh to
-                  the repository's own check script. Unless another job runs
-                  it, nothing lints this repository: set check: true on
-                  standard.yaml."
+                  the repository's own check script, which standard.yaml does
+                  not run: a job of the caller's must, or set check: true."
 
     actions:
         needs: detect

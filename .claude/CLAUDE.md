@@ -21,9 +21,7 @@ tags:
 
 # CLAUDE.md
 
-Continuously granularly commit as you work. Compose single-line commit messages
-whenever appropriate. If the granular commit does indeed warrant further
-context, include such within the commit message body.
+@../AGENTS.md
 
 When appropriate and worthwhile to compact, append the following
 newline-delimited items to your response:

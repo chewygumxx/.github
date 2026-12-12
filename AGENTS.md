@@ -1,0 +1,111 @@
+---
+title: Repository Agent Instructions
+description: Repository agent instructions
+---
+
+<!--
+   -
+   - ~chewygumxx/.github.git
+   - ::: :/AGENTS.md
+   -
+   -->
+
+# Repository Agent Instructions
+
+This repository holds the reusable workflows and composite actions that
+every `chewygumxx` repository's CI runs. The [README](./README.md) is
+their reference: update it with any change to their inputs, outputs or
+behaviour.
+
+## mise Is the Authority
+
+`.config/mise/` states which development tools this repository has and
+which one owns which concern. Consult it before reaching for a tool, run
+work through its tasks rather than the tools behind them, and change it,
+not a script elsewhere, to change what a task does.
+
+- `mise tasks` lists every task, and `mise run <task> --help` its flags.
+- `config.toml` holds what is needed before the packages install, and
+  what this repository does differently.
+- `conf.d/` links the files the `@chewygumxx` configuration packages ship:
+  the standard tasks, the `cgxx:` templates they extend, and the tools
+  they pin. The packages come with the collections in `package.json`.
+  Unlike a scaffolded repository's, the links are not committed: GitHub's
+  runner unpacks this repository to run its actions and fails on a link
+  into `node_modules`. The `postinstall` script of `package.json` makes
+  them.
+- `tasks.toml` and `tasks/*.task.toml` hold this repository's own tasks. A
+  task named as a shipped one replaces it.
+
+| Concern | Task | Done by | Configured by |
+| --- | --- | --- | --- |
+| Tools, environment | `mise install` | mise | `.config/mise/` |
+| Packages, provisioning | `install`, `setup` | Bun, then each package's `setup:*` step | `package.json`, `bun.lock` |
+| Lint and format | `lint`, `format` | hk, running hk-config's steps | `.config/hk.pkl` |
+| Tests | `test` | the runner the task names | `.config/mise/` |
+| What CI runs | `check --all` | `lint` and `test` | `.github/workflows/` |
+| Commits | `commit`, `commit:lint` | commitizen and commitlint | `.commitlintrc.mts` |
+| Releases | | the `v1` tag, moved by hand | |
+| Spelling | `words:add` | CSpell | `.config/cspell.json` |
+| Agent skills | `skills` | the skills CLI | `skills-lock.json` |
+| Dependency source | `vendir` | vendir, into `vendor/` | `.config/vendir.yml` |
+| Worktrees | | worktrunk, running `mise install` in each | `.config/overlay/wt.toml` |
+| Linting callers | | the composite actions, pinned in `actions/mise.toml` | `actions/config/` |
+
+Each tool reads a shared configuration from its `@chewygumxx` package,
+which the file named here extends or imports; a setting of this
+repository's own goes in that file. ShellCheck, editorconfig-checker and
+worktrunk cannot extend one, so `mise run format` writes `.shellcheckrc`,
+`.editorconfig-checker.json` and `.config/wt.toml` from the shared file
+and this repository's overlay of the same name in `.config/overlay/`:
+edit the overlay, never the written file.
+
+## Continuous Granular Commits
+
+Continuously granularly commit as you work. Compose single-line commit
+messages whenever appropriate. If the granular commit does indeed warrant
+further context, include such within the commit message body.
+
+Commit messages are Conventional Commits, checked by commitlint against
+`.commitlintrc.mts`, which lists the scopes this repository allows. Keep
+the header within 50 characters and body lines within 72.
+
+## Hooks and CI
+
+`mise install` installs the Git hooks. The pre-commit hook lints the
+staged files; the commit-msg hook runs commitlint. The steps that check
+the whole project, and the tests, are left to CI, so run
+`mise run check --all` before pushing a change that may affect them. Fix
+what a hook reports; never skip it.
+
+The `self-test` workflow runs the composite actions from the working tree
+against this repository, then the reusable `commitlint` and `lint`
+workflows. `mise run act` runs it locally in Docker.
+
+## Versioning
+
+Callers pin the `v1` tag, and the workflows reference the actions and
+each other at `v1` too. Compatible changes move the tag forward once
+`self-test` passes; a breaking change needs a new major tag. The house
+style in `actions/config/` is a copy of `@chewygumxx/yamllint-config` and
+`@chewygumxx/tombi-config`: keep them identical.
+
+## Skills and Sources
+
+The packages ship agent skills, which every install links into
+`.agents/skills/` and `.claude/skills/` and `skills-lock.json` records.
+Read the skill that covers a task before starting it: committing, the
+mise tasks, hk's steps, spelling, vendored sources, creating
+repositories. After a package bump changes them, run `mise run skills`
+and commit the lock.
+
+`vendor/` holds the source of the tools this repository pins, at the
+pinned versions. Read it rather than guessing at a tool's behaviour.
+
+## Repository Metadata
+
+`.repo-metadata.jsonc` holds the GitHub repository's description, topics
+and licence, for `sync-repo-metadata.yaml` to apply. Edit those settings
+there, never in GitHub's web interface.
+
+<!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

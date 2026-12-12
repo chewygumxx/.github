@@ -62,9 +62,9 @@ on:
                 type: boolean
                 default: true
             editorconfig-args:
-                description: Arguments for editorconfig-checker
+                description: Further arguments for editorconfig-checker
                 type: string
-                default: -disable-indent-size
+                default: ""
         outputs:
             actions:
                 description: '"true" when workflows are tracked'

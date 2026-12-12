@@ -10,10 +10,9 @@
 #
 
 # Checks formatting of every tracked YAML file with prettier and lints it with
-# yamllint, as chewygumxx/nvim-config does. Neither needs a configuration in
-# the repository: prettier's defaults take indentation from `.editorconfig`,
-# and yamllint falls back to the house style in `actions/config`. A
-# repository's own prettier or yamllint configuration takes precedence.
+# yamllint, as @chewygumxx/hk-config's `prettier` and `yamllint` steps do. A
+# repository's own configuration of either takes precedence; without one,
+# they take @chewygumxx/prettier-config and @chewygumxx/yamllint-config.
 
 set -euo pipefail
 
@@ -24,17 +23,27 @@ mapfile -d '' files < <("$lib/tracked.sh" '*.yaml' '*.yml')
 wait "$!"
 ((${#files[@]})) || exit 0
 
-export YAMLLINT_CONFIG_FILE=$lib/../config/yamllint.yaml
-
-# A repository's own `.yamllint` may extend `@chewygumxx/yamllint-config`,
-# and its prettier configuration be `@chewygumxx/prettier-config`, from
-# `node_modules`, which is not installed here.
 # shellcheck source=actions/lib/shared-config.sh
 source "$lib/shared-config.sh"
-supply yamllint-config || true
-supply prettier-config || true
+
+# yamllint reads the repository's `.yamllint` before this.
+shared yamllint-config
+export YAMLLINT_CONFIG_FILE=$shared_dir/config.yaml
+
+# The repository's `.config/prettierrc.json`, where hk-config's step looks,
+# usually names @chewygumxx/prettier-config, which must then resolve; a
+# configuration prettier finds itself is left to it.
+prettier=$shared_house/prettier/bin/prettier.cjs
+args=()
+if [[ -e .config/prettierrc.json ]]; then
+    supply prettier-config || true
+    args=(--config .config/prettierrc.json)
+elif ! bun "$prettier" --find-config-path "${files[0]}" >/dev/null 2>&1; then
+    shared prettier-config
+    args=(--config "$shared_dir/index.js")
+fi
 
 status=0
-prettier --check -- "${files[@]}" || status=1
+bun "$prettier" --check "${args[@]}" -- "${files[@]}" || status=1
 yamllint --strict --format github -- "${files[@]}" || status=1
 exit "$status"

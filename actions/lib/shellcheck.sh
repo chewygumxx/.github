@@ -9,10 +9,9 @@
 #
 #
 
-# Runs shellcheck over the tracked sh, bash, dash and ksh scripts. A
-# repository without a `.shellcheckrc` of its own that declares
-# `@chewygumxx/shellcheck-config` is checked by that, as its own scripts pass
-# it with `--rcfile`.
+# Runs shellcheck over the tracked sh, bash, dash and ksh scripts, with the
+# repository's own `.shellcheckrc`, or @chewygumxx/shellcheck-config's, as
+# @chewygumxx/hk-config's `shellcheck` step does.
 
 set -euo pipefail
 
@@ -21,8 +20,9 @@ lib=$(cd "$(dirname "$0")" && pwd)
 source "$lib/shared-config.sh"
 
 args=()
-if [[ ! -e .shellcheckrc && ! -e shellcheckrc ]] && supply shellcheck-config; then
-    args=(--rcfile node_modules/@chewygumxx/shellcheck-config/config.shellcheckrc)
+if [[ ! -e .shellcheckrc && ! -e shellcheckrc ]]; then
+    shared shellcheck-config
+    args=(--rcfile "$shared_dir/config.shellcheckrc")
 fi
 
 "$lib/filetype.sh" sh | xargs -0 -r shellcheck "${args[@]}" --

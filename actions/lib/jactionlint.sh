@@ -10,13 +10,12 @@
 #
 
 # Runs jactionlint over the repository's workflows, composite actions and
-# Dependabot configuration. A repository's own `.github/jactionlint.yaml`
-# decides the checks. Without one, a repository that declares
-# `@chewygumxx/jactionlint-config` is checked by that, as hk-config's step
-# names it, and any other by the `correctness` profile, actionlint's checks,
-# which an `.github/actionlint.yaml` of its own may configure. ShellCheck
-# checks `run:` scripts with the repository's own rc file, as compose-config
-# writes it, and with no rc file otherwise, as actionlint did.
+# Dependabot configuration, configured as @chewygumxx/hk-config's
+# `jactionlint` step configures it. A repository's own
+# `.github/jactionlint.yaml` decides the checks; an `.github/actionlint.yaml`
+# gets the `correctness` profile, actionlint's checks; any other is checked
+# by @chewygumxx/jactionlint-config. ShellCheck checks the `run:` scripts
+# with the repository's own rc file, or @chewygumxx/shellcheck-config's.
 
 set -euo pipefail
 
@@ -27,17 +26,20 @@ source "$lib/shared-config.sh"
 args=()
 if [[ -e .github/jactionlint.yaml || -e .github/jactionlint.yml ]]; then
     :
-elif [[ ! -e .github/actionlint.yaml && ! -e .github/actionlint.yml ]] &&
-    supply jactionlint-config; then
-    args=(--config-file node_modules/@chewygumxx/jactionlint-config/config.yaml)
-else
+elif [[ -e .github/actionlint.yaml || -e .github/actionlint.yml ]]; then
     args=(--profile correctness)
+else
+    shared jactionlint-config
+    args=(--config-file "$shared_dir/config.yaml")
 fi
 
 if [[ -e .shellcheckrc ]]; then
     args+=(--shellcheck-rcfile .shellcheckrc)
 elif [[ -e shellcheckrc ]]; then
     args+=(--shellcheck-rcfile shellcheckrc)
+else
+    shared shellcheck-config
+    args+=(--shellcheck-rcfile "$shared_dir/config.shellcheckrc")
 fi
 
 jactionlint --color=always "${args[@]}"

@@ -1,0 +1,10 @@
+{
+    "$schema": "https://raw.githubusercontent.com/googleapis/release-please/v17.6.0/schemas/config.json",
+    "release-type": "node",
+    "include-v-in-tag": true,
+    "skip-changelog": true,
+    "pull-request-title-pattern": "chore: release ${version}",
+    "packages": {
+        ".": {}
+    }
+}

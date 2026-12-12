@@ -39,7 +39,7 @@ on:
                 type: string
                 default: ""
             actions:
-                description: Lint workflows with actionlint
+                description: Lint workflows, actions and Dependabot's configuration with jactionlint
                 type: boolean
                 default: true
             shell:
@@ -84,7 +84,9 @@ on:
                     @chewygumxx/hk-config, whose `check` lints all but zsh
                 value: ${{ jobs.detect.outputs.managed }}
             actions:
-                description: '"true" when workflows are tracked'
+                description: >-
+                    "true" when workflows, composite actions or Dependabot's
+                    configuration are tracked
                 value: ${{ jobs.detect.outputs.actions }}
             shell:
                 description: '"true" when sh or bash scripts are tracked and shuck is not configured'

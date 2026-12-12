@@ -162,6 +162,7 @@ jobs:
             editorconfig-args: ${{ inputs.editorconfig-args }}
             yaml: ${{ inputs.yaml }}
             emdash: ${{ inputs.emdash }}
+            check: ${{ inputs.check }}
 
     # Like lint-format, after header-sync and against the commit it pushed.
     check:

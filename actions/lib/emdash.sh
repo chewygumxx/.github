@@ -20,4 +20,6 @@ lib=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=actions/lib/shared-config.sh
 source "$lib/shared-config.sh"
 
-"$lib/tracked.sh" | xargs -0 -r "$shared_house/@chewygumxx/hk-config/bin/cgxx-lint-emdash"
+# The repository's own hk-config, as its emdash step runs it, or the actions'.
+shared hk-config
+"$lib/tracked.sh" | xargs -0 -r "$shared_dir/bin/cgxx-lint-emdash"

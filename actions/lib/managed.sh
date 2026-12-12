@@ -20,8 +20,9 @@
 set -euo pipefail
 
 name='@chewygumxx/hk-config'
-if grep -qE "^ *\"([^\"]*/)?$name\": \[\"$name@" bun.lock 2>/dev/null ||
-    grep -qE "^ *\"(node_modules/.*/)?node_modules/$name\": \{" package-lock.json 2>/dev/null; then
+# Either lockfile may be written compact or indented.
+if grep -qE "\"([^\"]*/)?$name\": *\[\"$name@" bun.lock 2>/dev/null ||
+    grep -qE "\"(node_modules/[^\"]*/)?node_modules/$name\": *\{" package-lock.json 2>/dev/null; then
     echo true
 else
     echo false

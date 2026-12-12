@@ -12,7 +12,7 @@
         "@chewygumxx/shellcheck-config": "1.1.0",
         "@chewygumxx/tombi-config": "0.0.2",
         "@chewygumxx/yamllint-config": "1.0.1",
-        "prettier": "3.10.1",
+        "prettier": "3.10.2",
         "sync-header-metadata": "2.4.3",
       },
     },
@@ -32,7 +32,7 @@
 
     "@chewygumxx/yamllint-config": ["@chewygumxx/yamllint-config@1.0.1", "", {}, "sha512-tzSARI7mA4+6H7UiIPLipgQ0K3LVmKKSwCzUt+mFFcqkcej6r1wGcNSTr5fBA8pTMt3oSQxpdDhlNjoHXalmsQ=="],
 
-    "prettier": ["prettier@3.10.1", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg=="],
+    "prettier": ["prettier@3.10.2", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ=="],
 
     "sync-header-metadata": ["sync-header-metadata@2.4.3", "", { "bin": { "sync-header-metadata": "bin/sync-header-metadata.js" } }, "sha512-g2CjdHGnn7Koq15M/jEkdFyi6yWyKGzqkKCSog06I4UKKFPEftQZbS9T7QZVDpkK9ctVCkZAdeFQhzoMAMtr+w=="],
   }

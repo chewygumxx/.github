@@ -1,0 +1,17 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/.config/wt.toml
+#
+#
+
+#
+# Written by cgxx-compose from @chewygumxx/worktrunk-config's wt.toml. Add
+# to it in .config/overlay/wt.toml, then run `mise run format`.
+#
+
+[pre-start]
+install = "mise install"

@@ -37,20 +37,20 @@ not a script elsewhere, to change what a task does.
 - `tasks.toml` and `tasks/*.task.toml` hold this repository's own tasks. A
   task named as a shipped one replaces it.
 
-| Concern | Task | Done by | Configured by |
-| --- | --- | --- | --- |
-| Tools, environment | `mise install` | mise | `.config/mise/` |
-| Packages, provisioning | `install`, `setup` | Bun, then each package's `setup:*` step | `package.json`, `bun.lock` |
-| Lint and format | `lint`, `format` | hk, running hk-config's steps | `.config/hk.pkl` |
-| Tests | `test` | the runner the task names | `.config/mise/` |
-| What CI runs | `check --all` | `lint` and `test` | `.github/workflows/` |
-| Commits | `commit`, `commit:lint` | commitizen and commitlint | `.commitlintrc.mts` |
-| Releases | | the `v1` tag, moved by hand | |
-| Spelling | `words:add` | CSpell | `.config/cspell.json` |
-| Agent skills | `skills` | the skills CLI | `skills-lock.json` |
-| Dependency source | `vendir` | vendir, into `vendor/` | `.config/vendir.yml` |
-| Worktrees | | worktrunk, running `mise install` in each | `.config/overlay/wt.toml` |
-| Linting callers | | the composite actions, by shared-config's packages | `actions/package.json`, `actions/mise.toml` |
+| Concern                | Task                    | Done by                                            | Configured by                               |
+| ---------------------- | ----------------------- | -------------------------------------------------- | ------------------------------------------- |
+| Tools, environment     | `mise install`          | mise                                               | `.config/mise/`                             |
+| Packages, provisioning | `install`, `setup`      | Bun, then each package's `setup:*` step            | `package.json`, `bun.lock`                  |
+| Lint and format        | `lint`, `format`        | hk, running hk-config's steps                      | `.config/hk.pkl`                            |
+| Tests                  | `test`                  | `bun test`, over `test/`                           | `.config/mise/tasks.toml`                   |
+| What CI runs           | `check --all`           | `lint` and `test`                                  | `.github/workflows/`                        |
+| Commits                | `commit`, `commit:lint` | commitizen and commitlint                          | `.commitlintrc.mts`                         |
+| Releases               |                         | Release Please, then `self-test` moves `v1`        | `.config/release-please.json`               |
+| Spelling               | `words:add`             | CSpell                                             | `.config/cspell.json`                       |
+| Agent skills           | `skills`                | the skills CLI                                     | `skills-lock.json`                          |
+| Dependency source      | `vendir`                | vendir, into `vendor/`                             | `.config/vendir.yml`                        |
+| Worktrees              |                         | worktrunk, running `mise install` in each          | `.config/overlay/wt.toml`                   |
+| Linting callers        |                         | the composite actions, by shared-config's packages | `actions/package.json`, `actions/mise.toml` |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
 which the file named here extends or imports; a setting of this
@@ -92,16 +92,23 @@ what a hook reports; never skip it.
 The `self-test` workflow is this repository's CI, its own standard
 workflow. It syncs the file headers with the working tree's
 `sync-headers` action, runs the composite actions from the working tree
-against this repository, the reusable `commitlint.yaml` over the new
-commits and `lint.yaml`, which runs `mise run check --all`, and, on a
-push to `main`, applies `.repo-metadata.jsonc`. `mise run act` runs it
+against this repository and against the fixture repositories
+`test/fixture.sh` makes, the reusable `commitlint.yaml` over the new
+commits and `lint.yaml`, which runs `mise run check --all` and with it
+the tests under `test/`, and, on a push to `main`, applies
+`.repo-metadata.jsonc` and releases. A change to an action's behaviour
+needs a test there, or a fixture case. `mise run act` runs it
 locally in Docker, without the syncs.
 
 ## Versioning
 
 Callers pin the `v1` tag, and the workflows reference the actions and
-each other at `v1` too. Compatible changes move the tag forward once
-`self-test` passes; a breaking change needs a new major tag.
+each other at `v1` too. Release Please proposes each `vX.Y.Z` release
+from the commit messages, so their types are the changelog: `feat` and
+`fix` are what callers see, and a breaking change, marked `!`, needs a
+new major tag. Once the release pull request merges and `self-test`
+passes, its `release` job tags the release and moves `v1` to it; never
+move it by hand.
 
 The actions take every house configuration from the
 `chewygumxx/shared-config` packages `actions/package.json` pins, and the

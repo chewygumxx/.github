@@ -23,6 +23,11 @@ let tarball: Buffer<ArrayBuffer>;
 let integrity: string;
 let server: ReturnType<typeof Bun.serve>;
 
+// A tarball that is not one, whose integrity nonetheless matches.
+const broken = "@chewygumxx/broken-config";
+const garbage = Buffer.from("not a tarball\n");
+const garbageIntegrity = `sha512-${createHash("sha512").update(garbage).digest("base64")}`;
+
 beforeAll(() => {
     const dir = mkdtempSync(join(tmpdir(), "chewygumxx-tarball-"));
     run(dir, "mkdir", ["package"]);
@@ -45,6 +50,15 @@ beforeAll(() => {
                     dist: { tarball: `${server.url}fake.tgz`, integrity },
                 });
             if (path === "/fake.tgz") return new Response(tarball);
+            if (path === `/${broken}/1.0.0`)
+                return Response.json({
+                    version: "1.0.0",
+                    dist: {
+                        tarball: `${server.url}broken.tgz`,
+                        integrity: garbageIntegrity,
+                    },
+                });
+            if (path === "/broken.tgz") return new Response(garbage);
             return new Response("not found", { status: 404 });
         },
     });
@@ -101,6 +115,24 @@ describe("supply", () => {
         const result = await harness(root, "supply fake-config");
         expect(result.status).toBe(1);
         expect(result.stderr).toContain("does not match its integrity");
+    });
+
+    it("fails a tarball it cannot extract, though its digest matches", async () => {
+        const lockfile = `{
+  "packages": {
+    "${broken}": ["${broken}@1.0.0", "", {}, "${garbageIntegrity}"],
+  },
+}
+`;
+        const { root } = repo({ "package.json": "{}", "bun.lock": lockfile });
+        // In a condition, as every caller runs it, where errexit is off.
+        const result = await harness(
+            root,
+            "if supply broken-config; then echo supplied; fi",
+        );
+        expect(result.status).toBe(1);
+        expect(result.stdout).not.toContain("supplied");
+        expect(result.stderr).toContain("could not be extracted");
     });
 
     it("takes the registry's latest for a package declared but unlocked", async () => {

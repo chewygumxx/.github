@@ -54,6 +54,12 @@ shared_scratch() {
     shared_created+=("$1")
 }
 
+# Fails the step with an annotation, whatever the caller's context.
+shared_fail() {
+    echo "::error::$1" >&2
+    exit 1
+}
+
 supply() {
     supply_package "@chewygumxx/$1"
 }
@@ -76,9 +82,16 @@ supply_package() {
     read -r version integrity <<<"$resolved"
     [[ $integrity == - ]] && integrity=
 
-    metadata=$(curl -fsSL --retry 3 "$shared_registry/$name/$version")
-    tarball=$(jq -r .dist.tarball <<<"$metadata")
-    integrity=${integrity:-$(jq -r .dist.integrity <<<"$metadata")}
+    # Callers test supply in a condition, where errexit does not apply,
+    # so each step that can fail exits itself.
+    metadata=$(curl -fsSL --retry 3 "$shared_registry/$name/$version") ||
+        shared_fail "$name@$version could not be fetched from $shared_registry"
+    tarball=$(jq -er .dist.tarball <<<"$metadata") ||
+        shared_fail "$name@$version has no tarball in the registry"
+    if [[ -z $integrity ]]; then
+        integrity=$(jq -er .dist.integrity <<<"$metadata") ||
+            shared_fail "$name@$version has no integrity in the registry"
+    fi
 
     created=$dir
     while [[ ! -e $(dirname "$created") ]]; do
@@ -86,16 +99,19 @@ supply_package() {
     done
     tgz=$(mktemp)
     shared_created+=("$created" "$tgz")
-    curl -fsSL --retry 3 -o "$tgz" "$tarball"
+    curl -fsSL --retry 3 -o "$tgz" "$tarball" ||
+        shared_fail "$name@$version's tarball could not be downloaded"
     # shellcheck disable=SC2312 # Every caller sets pipefail.
     digest=$(openssl dgst -sha512 -binary "$tgz" | base64 -w 0)
     if [[ sha512-$digest != "$integrity" ]]; then
         echo "::error::$name@$version does not match its integrity $integrity" >&2
         exit 1
     fi
-    mkdir -p -- "$dir"
-    tar -xzf "$tgz" -C "$dir" --strip-components 1
-    version=$(jq -r .version "$dir/package.json")
+    mkdir -p -- "$dir" || shared_fail "$dir could not be made"
+    tar -xzf "$tgz" -C "$dir" --strip-components 1 ||
+        shared_fail "$name@$version's tarball could not be extracted"
+    version=$(jq -er .version "$dir/package.json") ||
+        shared_fail "$name@$version's tarball holds no package.json"
     echo "Supplied $name@$version from the npm registry"
 }
 

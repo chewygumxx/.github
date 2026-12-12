@@ -119,11 +119,7 @@ runs:
               toml=$("$lib/tracked.sh" '*.toml' | any)
               yaml=$("$lib/tracked.sh" '*.yaml' '*.yml' | any)
               editorconfig=$("$lib/tracked.sh" .editorconfig | any)
-              managed=false
-              if grep -qF '"@chewygumxx/hk-config": ["@chewygumxx/hk-config@' bun.lock 2>/dev/null ||
-                  grep -qF '"node_modules/@chewygumxx/hk-config"' package-lock.json 2>/dev/null; then
-                  managed=true
-              fi
+              managed=$("$lib/managed.sh")
               base=$("$lib/base.sh")
               # KIND PRESENT
               scope() {

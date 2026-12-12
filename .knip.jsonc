@@ -14,6 +14,8 @@
 // see. Files are globs; dependencies and binaries, regular expressions.
 {
     "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+    // The tests, and the lockfile reader the actions' scripts run with Bun.
+    "entry": ["test/*.test.ts", "actions/lib/lockfile.mjs"],
     "ignoreDependencies": [
         // The collections, which install the configurations the hk steps,
         // hk.pkl and the conf.d links read and the CLIs the steps run, none

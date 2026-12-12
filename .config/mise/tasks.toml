@@ -18,15 +18,16 @@
 # same name replaces the shipped one.
 #
 
-# This repository has no tests of its own: the self-test workflow exercises
-# the actions. `bun test` would otherwise run the tests of the vendored
-# sources under vendor/. It extends no template, as mise reads this file
-# from the copy of this repository a caller's runner unpacks to run the
-# actions, where the conf.d links that define the templates are missing.
+# The tests of actions/lib, under test/; `bun test` alone would also run
+# those of the vendored sources under vendor/. The self-test workflow
+# exercises the actions themselves. It extends no template, as mise reads
+# this file from the copy of this repository a caller's runner unpacks to
+# run the actions, where the conf.d links that define the templates are
+# missing.
 [test]
 description = "Run the tests"
 alias       = "t"
-run         = "true"
+run         = "bun test ./test/"
 
 # The shared task runs a caller's `ci.yaml` from `tasks/act` at v1; this
 # repository's CI is `self-test`, run from its own checkout.

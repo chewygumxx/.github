@@ -12,6 +12,7 @@
         "url": "git+https://github.com/chewygumxx/.github.git"
     },
     "license": "GPL-3.0-only",
+    "type": "module",
     "scripts": {
         "check": "mise run check --all",
         "postinstall": "mkdir -p .config/mise/conf.d && cd .config/mise/conf.d && ln -sfn ../../../node_modules/@chewygumxx/hk-config/tools.toml 40-cgxx-hk.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/std.task.toml 50-cgxx-std.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/validate.task.toml 60-cgxx-validate.toml && ln -sfn ../../../node_modules/@chewygumxx/vendir-config/tasks.toml 70-cgxx-vendir.toml && ln -sfn ../../../node_modules/@chewygumxx/worktrunk-config/tools.toml 70-cgxx-worktrunk.toml",

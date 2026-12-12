@@ -1,0 +1,160 @@
+// vim:set expandtab shiftwidth=4 filetype=typescript:
+// SPDX-License-Identifier: GPL-3.0-only
+
+//
+//
+// ~chewygumxx/.github.git
+// ::: :/test/files.test.ts
+//
+//
+
+// tracked.sh, filetype.sh, scope.sh and managed.sh: which files a lint
+// sees, and how much of them.
+
+import { afterAll, describe, expect, it } from "bun:test";
+import { join } from "node:path";
+import { cleanup, commit, lib, repo, run } from "./helpers.ts";
+
+afterAll(cleanup);
+
+const list = (stdout: string) => stdout.split("\0").filter(Boolean).sort();
+
+describe("tracked.sh", () => {
+    it("lists tracked files matching a pathspec, leaving out symlinks", () => {
+        const { root } = repo({
+            "a.yaml": "",
+            "b.toml": "",
+            "c.yaml": { link: "a.yaml" },
+        });
+        const result = run(root, join(lib, "tracked.sh"), ["*.yaml"]);
+        expect(list(result.stdout)).toEqual(["a.yaml"]);
+    });
+
+    it("lists only what changed since LINT_BASE, deletions aside", () => {
+        const { root, head } = repo({
+            "a.yaml": "",
+            "b.yaml": "",
+            "c.yaml": "",
+        });
+        commit(root, { "a.yaml": "x: 1\n", "b.yaml": null, "d.yaml": "" });
+        const result = run(root, join(lib, "tracked.sh"), [], {
+            LINT_BASE: head,
+        });
+        expect(list(result.stdout)).toEqual(["a.yaml", "d.yaml"]);
+    });
+});
+
+describe("filetype.sh", () => {
+    const { root } = repo({
+        "a.sh": "",
+        "b.bash": "",
+        "c.zsh": "",
+        ".zshrc": "",
+        "bin/sh-shebang": "#!/bin/sh\n",
+        "bin/env-bash": "#!/usr/bin/env bash\n",
+        "bin/zsh-shebang": "#!/usr/bin/env zsh\n",
+        "functions/modeline": "echo hi\n# vim:set filetype=zsh:\n",
+        "notes.md": "# vim:set filetype=zsh:\n",
+        plain: "no shebang\n",
+        "link.sh": { link: "a.sh" },
+    });
+
+    it("sorts sh, bash, dash and ksh into sh", () => {
+        const result = run(root, join(lib, "filetype.sh"), ["sh"]);
+        expect(list(result.stdout)).toEqual([
+            "a.sh",
+            "b.bash",
+            "bin/env-bash",
+            "bin/sh-shebang",
+        ]);
+    });
+
+    it("finds zsh by extension, startup name, shebang and modeline", () => {
+        const result = run(root, join(lib, "filetype.sh"), ["zsh"]);
+        expect(list(result.stdout)).toEqual([
+            ".zshrc",
+            "bin/zsh-shebang",
+            "c.zsh",
+            "functions/modeline",
+        ]);
+    });
+});
+
+describe("scope.sh", () => {
+    const scope = (root: string, kind: string, base?: string) =>
+        run(
+            root,
+            join(lib, "scope.sh"),
+            [kind],
+            base === undefined ? {} : { LINT_BASE: base },
+        ).stdout.trim();
+
+    it("checks everything without a base, or with one not in the checkout", () => {
+        const { root } = repo({ "a.toml": "" });
+        expect(scope(root, "toml")).toBe("all");
+        expect(scope(root, "toml", "0".repeat(40))).toBe("all");
+    });
+
+    it("checks only what changed, or nothing", () => {
+        const { root, head } = repo({ "a.toml": "", "a.yaml": "" });
+        commit(root, { "a.toml": "a = 1\n" });
+        expect(scope(root, "toml", head)).toBe("changed");
+        expect(scope(root, "yaml", head)).toBe("none");
+    });
+
+    it("checks everything when a file configuring the linter changed", () => {
+        const { root, head } = repo({ "a.yaml": "", "bun.lock": "{}" });
+        commit(root, { "bun.lock": "{ }" });
+        expect(scope(root, "yaml", head)).toBe("all");
+        expect(scope(root, "editorconfig", head)).toBe("all");
+        expect(scope(root, "toml", head)).toBe("all");
+    });
+
+    it("rejects an unknown kind", () => {
+        const { root, head } = repo();
+        expect(
+            run(root, join(lib, "scope.sh"), ["nope"], { LINT_BASE: head })
+                .status,
+        ).toBe(2);
+    });
+});
+
+describe("managed.sh", () => {
+    const managed = (files: Record<string, string>) =>
+        run(repo(files).root, join(lib, "managed.sh")).stdout.trim();
+
+    it("is true when bun.lock resolves hk-config, hoisted or nested", () => {
+        const entry = (key: string) =>
+            `{\n  "packages": {\n    "${key}": ["@chewygumxx/hk-config@0.8.0", "", {}, "sha512-x"],\n  },\n}\n`;
+        expect(managed({ "bun.lock": entry("@chewygumxx/hk-config") })).toBe(
+            "true",
+        );
+        expect(
+            managed({
+                "bun.lock": entry(
+                    "@chewygumxx/validate-config/@chewygumxx/hk-config",
+                ),
+            }),
+        ).toBe("true");
+    });
+
+    it("is true when package-lock.json installs hk-config", () => {
+        const lock = JSON.stringify(
+            {
+                packages: {
+                    "node_modules/@chewygumxx/hk-config": { version: "0.8.0" },
+                },
+            },
+            null,
+            2,
+        );
+        expect(managed({ "package-lock.json": lock })).toBe("true");
+    });
+
+    it("is false otherwise", () => {
+        expect(managed({})).toBe("false");
+        expect(
+            managed({ "bun.lock": '{ "packages": { "other": ["other@1"] } }' }),
+        ).toBe("false");
+    });
+});

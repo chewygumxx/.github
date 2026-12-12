@@ -1,0 +1,33 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+    - contents:
+          - configDigest: 2ded7985d244c04bac681d6a312d55a3cfbae59973199133221d598fb9c81c57
+            git:
+                commitTitle: "chore: release v2.14.0 (#1857)..."
+                sha: 7beec88a9bf6a2214910709f5dde9c6447ebc71f
+                tags:
+                    - v2.14.0
+            path: hk
+          - configDigest: 323b8e74637ad71cce030582751bdbacedb2781e11e48f4348fa463d0f5d3231
+            git:
+                commitTitle: "chore: release 2026.11.6 (#15487)..."
+                sha: 9d5aec80ebfbf8856c9fd035725c0dc317263f1b
+                tags:
+                    - v2026.11.6
+            path: mise
+          - configDigest: a1de667658f2e3d2f36ab190f9c818d08bf3fb759ce4d95b9fff2c2c3e6e8cff
+            git:
+                commitTitle: "chore: release v7.4.1 (#1660)..."
+                sha: 8264d80d23aa8045357837d0530b9217f5abd66f
+                tags:
+                    - v7.4.1
+            path: usage
+          - configDigest: 20ea4aeb8fb4692da01eedf385f0f3dfe5e11771f370a9739678880231cfb278
+            git:
+                commitTitle: Release v0.83.0 (#4874)
+                sha: da19a7ac8fc58b33e49ae840e5bb24f4de0661cc
+                tags:
+                    - v0.83.0
+            path: worktrunk
+      path: vendor
+kind: LockConfig

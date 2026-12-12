@@ -1,0 +1,46 @@
+# vim:set expandtab shiftwidth=4 filetype=yaml:
+# SPDX-License-Identifier: GPL-3.0-only
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/.config/vendir.yml
+#
+#
+
+#
+# Written by cgxx-vendir from the vendir sources of package.json and the
+# installed packages, at the versions mise and the lockfile pin. Change
+# those, then run `mise run format`. `mise run vendir` syncs vendor/.
+#
+
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+
+directories:
+    - path: vendor
+      contents:
+          - path: hk
+            lazy: true
+            git:
+                url: "https://github.com/jdx/hk"
+                ref: "v2.14.0"
+                depth: 1
+          - path: mise
+            lazy: true
+            git:
+                url: "https://github.com/jdx/mise"
+                ref: "v2026.11.6"
+                depth: 1
+          - path: usage
+            lazy: true
+            git:
+                url: "https://github.com/jdx/usage"
+                ref: "v7.4.1"
+                depth: 1
+          - path: worktrunk
+            lazy: true
+            git:
+                url: "https://github.com/max-sixty/worktrunk"
+                ref: "v0.83.0"
+                depth: 1

@@ -1,0 +1,18 @@
+{
+    "import": ["@chewygumxx/cspell-config"],
+    "words": [
+        "catthehacker",
+        "dgst",
+        "ecrc",
+        "eventpath",
+        "Lintable",
+        "nektos",
+        "PATHSPEC",
+        "pathspecs",
+        "pyproject",
+        "remarkrc",
+        "SIGPIPE",
+        "unpushed",
+        "urlencode"
+    ]
+}

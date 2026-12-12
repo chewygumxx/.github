@@ -12,85 +12,37 @@
 #
 # https://mise.jdx.dev/configuration.html
 #
-# The development toolchain for this repository, in one place.
+# mise is this repository's switchboard. This file holds what is needed
+# before the packages install, and what this repository does differently.
+# The tasks, the tools they run and mise's own settings come with the
+# configuration packages, through the links in conf.d/; `mise tasks` lists
+# the tasks, and tasks.toml holds this repository's own.
 #
-# Everything the repository runs that Bun does not install lives here, so
-# a checkout never depends on whatever the contributor happens to have on
-# `PATH`. Packages (commitlint, Biome, remark, markdownlint-cli2, prettier,
-# TypeScript, the shared hk steps and task templates) are pinned in
-# `package.json` and installed by Bun
-# instead; together the two files are the whole dependency surface. CI
-# installs from this file via `jdx/mise-action`, so the versions below are the
-# ones CI runs.
+# Unlike a scaffolded repository, this one does not commit the conf.d/
+# links: GitHub's runner unpacks this repository to run its actions, and
+# fails on a symlink whose target, in node_modules, it does not have. The
+# `postinstall` script of package.json makes them instead.
 #
-# Backends are named explicitly rather than relying on the registry alias,
-# so the resolution is visible here and cannot change underneath the pin.
-#
-
-min_version = "2026.9.0"
 
 [tools]
-#
-# Runtimes
-#
-# Bun installs the packages and runs the scripts. Node runs the package
-# binaries whose `#!/usr/bin/env node` shebang names it, such as prettier,
-# remark and markdownlint-cli2.
-#
-bun  = "1.4"
-node = "24"
+bun = "1.4.5"
 
-#
-# Hooks
-#
-# hk runs the git hooks, and the lint and format steps, from
-# `.config/hk.pkl`.
-#
-"aqua:jdx/hk" = "2.13.0"
-
-#
-# Utilities
-#
 # `jq` parses the tool payload in the Claude Code plugin
 # `prohibit-em-dash@chewygumxx`.
-#
 "aqua:jqlang/jq" = "1"
 
-#
-# Lint
-#
-# CI runs the same check, so the repository is held to its `.editorconfig`
-# here too.
-#
-"aqua:editorconfig-checker/editorconfig-checker" = "4.0.2"
-
-#
-# YAML
-#
-# yamllint is a Python tool, installed with the uv pinned beside it. Its
-# rules come from `.yamllint.yaml`, which extends the house style in
-# `actions/config/yamllint.yaml`; prettier, which formats YAML, is pinned in
-# `package.json`.
-#
-"aqua:astral-sh/uv" = "0.12.19"
-"pypi:yamllint"     = "1.38.0"
-
-#
-# TOML
-#
-# tombi formats and lints every TOML file by `.tombi.toml`, validating each
-# against the schema its `#:schema` line names.
-#
-"aqua:tombi-toml/tombi" = "1.11.3"
-
 [env]
-# A change to these makes lint and format select every file.
-CGXX_WIDEN_ON = "bun.lock .config .biome.json .editorconfig .markdownlint-cli2.jsonc .tombi.toml .yamllint.yaml actions/config"
+# A change to these makes lint and format select every file. The shared
+# list, and the house style the composite actions lint every caller with.
+CGXX_WIDEN_ON = "bun.lock .config .biome.json .editorconfig .knip.jsonc .markdownlint-cli2.jsonc .secretlintrc.json actions/config"
 
-[hooks]
-# The hooks import the shared hk steps, which bun ci installs first. CI
-# installs the packages itself.
-postinstall = 'test -n "${CI-}" || { bun ci && hk install --mise; }'
+# Install the packages, then provision the repository: the tools the
+# packages pin, hk's Git hooks and the vendored sources. CI installs its own.
+[[hooks.postinstall]]
+run = 'test -n "${CI-}" || { bun ci && mise run setup; }'
 
 [task_config]
-includes = [ ".config/mise/tasks/*.task.toml" ]
+includes = [
+    ".config/mise/tasks.toml",
+    ".config/mise/tasks/*.task.toml",
+]

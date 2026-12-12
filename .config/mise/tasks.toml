@@ -1,0 +1,34 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise-task.json
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/.config/mise/tasks.toml
+#
+#
+
+#
+# https://mise.jdx.dev/tasks/task-configuration.html
+#
+# This repository's own tasks. The standard ones ship with the configuration
+# packages, linked into conf.d/: install, setup, lint, format, test, check,
+# commit, skills, vendir, release:as, words:add and act. A task here of the
+# same name replaces the shipped one.
+#
+
+# This repository has no tests of its own: the self-test workflow exercises
+# the actions. `bun test` would otherwise run the tests of the vendored
+# sources under vendor/.
+[test]
+extends = "cgxx:test"
+run     = "true"
+
+# The shared task runs a caller's `ci.yaml` from `tasks/act` at v1; this
+# repository's CI is `self-test`, run from its own checkout.
+[act]
+description = "Run CI locally with act"
+file        = "tasks/act"
+env         = { ACT_WORKFLOW = "self-test.yaml" }
+alias       = [ "exec-ci", "exec-gh-act", "exec-gh-actions" ]

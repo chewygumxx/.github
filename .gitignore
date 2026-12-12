@@ -9,17 +9,29 @@
 #
 
 .env*
+*.local
 *.local.*
 
+*.local/
+*.cache/
+*.tmp/
+
+# The source of dependencies, which vendir syncs for agents to read
+vendor/
+
 node_modules/
+*.tgz
+
+# Linked by the skills CLI from the skill packages node_modules holds
+.agents/skills/
+.claude/skills/
 
 # Linked by postinstall, not committed: GitHub's runner unpacks this
 # repository to run its actions, and fails on a symlink whose target,
 # in node_modules, it does not have.
-/.config/mise/conf.d/50-cgxx.toml
-/.herdr/
-/.claude/worktrees/
+/.config/mise/conf.d/
 
+/.claude/worktrees/
+/.herdr/
 /.remember/
 /.superpowers/
-*.tgz

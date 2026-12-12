@@ -17,7 +17,8 @@
 # A repository's configuration may extend, or its scripts name, a shared one
 # in `node_modules/@chewygumxx`, which these jobs do not install. `supply NAME`
 # puts `@chewygumxx/NAME` there when the repository declares it in
-# `package.json` and has not installed it: the version its `bun.lock`
+# `package.json`, directly or through a collection its `bun.lock` resolves,
+# and has not installed it: the version its `bun.lock`
 # resolves (the latest without one), fetched from the npm registry and
 # checked against the lock's integrity hash. It returns 0 when the package is
 # then in place, and 1 when the repository does not declare it; any other
@@ -38,18 +39,23 @@ trap shared_cleanup EXIT
 supply() {
     local name=@chewygumxx/$1
     local dir=node_modules/$name
-    local entry version integrity metadata tarball created tgz
+    local entry version integrity metadata tarball created tgz digest
     [[ -e $dir ]] && return 0
     [[ -f package.json ]] || return 1
-    jq -e --arg name "$name" \
-        '(.dependencies // {}) + (.devDependencies // {}) | has($name)' \
-        package.json >/dev/null || return 1
 
     # One line per package: "name": ["name@version", "", {...}, "sha512-..."]
+    # A package the lock resolves is declared through a collection, if not
+    # in package.json itself.
     entry=$(grep -m 1 -F "    \"$name\": [\"$name@" bun.lock 2>/dev/null || true)
+    if [[ -z $entry ]]; then
+        jq -e --arg name "$name" \
+            '(.dependencies // {}) + (.devDependencies // {}) | has($name)' \
+            package.json >/dev/null || return 1
+    fi
     if [[ -n $entry ]]; then
         version=$(sed -E 's/^[^[]*\["[^"]*@([^"@]+)".*/\1/' <<<"$entry")
-        integrity=$(grep -oE '"sha512-[A-Za-z0-9+/=]+"' <<<"$entry" | tr -d '"')
+        integrity=$(grep -oE '"sha512-[A-Za-z0-9+/=]+"' <<<"$entry")
+        integrity=${integrity//\"/}
     else
         version=latest
     fi
@@ -65,11 +71,14 @@ supply() {
     tgz=$(mktemp)
     shared_created+=("$created" "$tgz")
     curl -fsSL --retry 3 -o "$tgz" "$tarball"
-    if [[ sha512-$(openssl dgst -sha512 -binary "$tgz" | base64 -w 0) != "$integrity" ]]; then
+    digest=$(openssl dgst -sha512 -binary "$tgz")
+    digest=$(base64 -w 0 <<<"$digest")
+    if [[ sha512-$digest != "$integrity" ]]; then
         echo "::error::$name@$version does not match its integrity $integrity" >&2
         exit 1
     fi
     mkdir -p -- "$dir"
     tar -xzf "$tgz" -C "$dir" --strip-components 1
-    echo "Supplied $name@$(jq -r .version "$dir/package.json") from the npm registry"
+    version=$(jq -r .version "$dir/package.json")
+    echo "Supplied $name@$version from the npm registry"
 }

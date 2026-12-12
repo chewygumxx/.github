@@ -12,7 +12,8 @@
 # Checks formatting of every tracked YAML file with prettier and lints it with
 # yamllint, as @chewygumxx/hk-config's `prettier` and `yamllint` steps do. A
 # repository's own configuration of either takes precedence; without one,
-# they take @chewygumxx/prettier-config and @chewygumxx/yamllint-config.
+# they take the house style of @chewygumxx/yamllint-config, and prettier's
+# defaults, which @chewygumxx/prettier-config keeps for YAML.
 
 set -euo pipefail
 
@@ -31,16 +32,15 @@ shared yamllint-config
 export YAMLLINT_CONFIG_FILE=$shared_dir/config.yaml
 
 # The repository's `.config/prettierrc.json`, where hk-config's step looks,
-# usually names @chewygumxx/prettier-config, which must then resolve; a
-# configuration prettier finds itself is left to it.
+# usually names @chewygumxx/prettier-config, which must then resolve, and
+# applies to every file. Otherwise prettier finds each file's own
+# configuration, as it would locally, and takes its defaults where there is
+# none: for YAML, the house style, whose only setting concerns JSONC.
 prettier=$shared_house/prettier/bin/prettier.cjs
 args=()
 if [[ -e .config/prettierrc.json ]]; then
     supply prettier-config || true
     args=(--config .config/prettierrc.json)
-elif ! bun "$prettier" --find-config-path "${files[0]}" >/dev/null 2>&1; then
-    shared prettier-config
-    args=(--config "$shared_dir/index.js")
 fi
 
 status=0

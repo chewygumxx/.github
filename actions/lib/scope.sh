@@ -58,13 +58,13 @@ actions)
         .github/actionlint.yaml .github/actionlint.yml
         .github/dependabot.yml .github/dependabot.yaml
         action.yml action.yaml '*/action.yml' '*/action.yaml'
-        .shellcheckrc shellcheckrc package.json bun.lock)
+        .shellcheckrc shellcheckrc package.json bun.lock package-lock.json)
     list=("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml')
     ;;
 shell)
     # shfmt takes its style from .editorconfig.
     config=(.shellcheckrc shellcheckrc .editorconfig '*/.editorconfig'
-        package.json bun.lock)
+        package.json bun.lock package-lock.json)
     list=("$lib/filetype.sh" sh)
     ;;
 zsh)
@@ -73,19 +73,19 @@ zsh)
     ;;
 toml)
     config=(.tombi.toml tombi.toml .config/tombi.toml pyproject.toml
-        package.json bun.lock)
+        package.json bun.lock package-lock.json)
     list=("$lib/tracked.sh" '*.toml')
     ;;
 yaml)
     # prettier takes indentation from .editorconfig.
     config=(.yamllint .yamllint.yaml .yamllint.yml '.prettierrc*'
         'prettier.config.*' .config/prettierrc.json .prettierignore
-        .editorconfig '*/.editorconfig' package.json bun.lock)
+        .editorconfig '*/.editorconfig' package.json bun.lock package-lock.json)
     list=("$lib/tracked.sh" '*.yaml' '*.yml')
     ;;
 editorconfig)
     config=(.editorconfig '*/.editorconfig' .editorconfig-checker.json .ecrc
-        package.json bun.lock)
+        package.json bun.lock package-lock.json)
     list=("$lib/tracked.sh")
     ;;
 emdash)
@@ -99,7 +99,7 @@ emdash)
 esac
 
 # Deletions count here: removing a configuration changes it too.
-if ((${#config[@]})) && ! git diff --quiet "$LINT_BASE" HEAD -- "${config[@]}"; then
+if ((${#config[@]})) && ! git diff --quiet --no-ext-diff --no-textconv "$LINT_BASE" HEAD -- "${config[@]}"; then
     echo all
     exit 0
 fi

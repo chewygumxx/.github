@@ -234,6 +234,10 @@ names; this repository runs `self-test.yaml` against its own checkout in place
 of `v1`. Set `ACT_GITHUB` to a local checkout of this repository to try a
 caller against an unreleased change.
 
+mise keeps its first copy of the task until `mise cache clear`, so after `v1`
+moves, run `mise run --no-cache act` once to fetch it afresh, or set
+`MISE_TASK_REMOTE_NO_CACHE=1` to fetch it on every run.
+
 `header-sync` and `metadata-sync` write to GitHub, so they skip themselves
 under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
 

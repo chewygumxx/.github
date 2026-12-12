@@ -5,6 +5,7 @@
         "dgst",
         "ecrc",
         "eventpath",
+        "gpgsign",
         "Lintable",
         "nektos",
         "PATHSPEC",

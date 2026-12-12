@@ -1,0 +1,145 @@
+// vim:set expandtab shiftwidth=4 filetype=typescript:
+// SPDX-License-Identifier: GPL-3.0-only
+
+//
+//
+// ~chewygumxx/.github.git
+// ::: :/test/supply.test.ts
+//
+//
+
+// shared-config.sh: supplying a repository's own configuration package from
+// a registry, checked against its lock, and falling back to the actions' own.
+
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cleanup, lib, repo, run, runAsync } from "./helpers.ts";
+
+const name = "@chewygumxx/fake-config";
+let tarball: Buffer<ArrayBuffer>;
+let integrity: string;
+let server: ReturnType<typeof Bun.serve>;
+
+beforeAll(() => {
+    const dir = mkdtempSync(join(tmpdir(), "chewygumxx-tarball-"));
+    run(dir, "mkdir", ["package"]);
+    writeFileSync(
+        join(dir, "package/package.json"),
+        JSON.stringify({ name, version: "1.2.3" }),
+    );
+    writeFileSync(join(dir, "package/config.txt"), "house\n");
+    run(dir, "tar", ["-czf", "fake.tgz", "package"]);
+    tarball = readFileSync(join(dir, "fake.tgz")) as Buffer<ArrayBuffer>;
+    integrity = `sha512-${createHash("sha512").update(tarball).digest("base64")}`;
+
+    server = Bun.serve({
+        port: 0,
+        fetch(request) {
+            const path = decodeURIComponent(new URL(request.url).pathname);
+            if (path === `/${name}/1.2.3` || path === `/${name}/latest`)
+                return Response.json({
+                    version: "1.2.3",
+                    dist: { tarball: `${server.url}fake.tgz`, integrity },
+                });
+            if (path === "/fake.tgz") return new Response(tarball);
+            return new Response("not found", { status: 404 });
+        },
+    });
+});
+
+afterAll(() => {
+    server.stop(true);
+    cleanup();
+});
+
+// Sources shared-config.sh as an action does, then runs the commands given,
+// listing what the supply left in node_modules before the trap clears it.
+function harness(root: string, commands: string): ReturnType<typeof runAsync> {
+    const script = `set -euo pipefail
+source ${JSON.stringify(join(lib, "shared-config.sh"))}
+${commands}
+echo "files: $(find node_modules -type f 2>/dev/null | sort | tr '\\n' ' ')"`;
+    return runAsync(root, "bash", ["-c", script], {
+        CGXX_NPM_REGISTRY: server.url.href.replace(/\/$/, ""),
+    });
+}
+
+const lock = (hash: string) => `{
+  "lockfileVersion": 1,
+  "packages": {
+    "@chewygumxx/validate-config/${name}": ["${name}@1.2.3", "", {}, "${hash}"],
+  },
+}
+`;
+
+describe("supply", () => {
+    it("fetches the version a collection's lock resolves, and cleans up", async () => {
+        const { root } = repo({
+            "package.json": "{}",
+            "bun.lock": lock(integrity),
+        });
+        const result = await harness(
+            root,
+            "supply fake-config && echo supplied",
+        );
+        expect(result.stdout).toContain(
+            `Supplied ${name}@1.2.3 from the npm registry`,
+        );
+        expect(result.stdout).toContain("supplied");
+        expect(result.stdout).toContain(`node_modules/${name}/config.txt`);
+        expect(run(root, "ls", ["node_modules"]).status).not.toBe(0);
+    });
+
+    it("fails a tarball that does not match the lock's integrity", async () => {
+        const { root } = repo({
+            "package.json": "{}",
+            "bun.lock": lock("sha512-wrong=="),
+        });
+        const result = await harness(root, "supply fake-config");
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain("does not match its integrity");
+    });
+
+    it("takes the registry's latest for a package declared but unlocked", async () => {
+        const manifest = JSON.stringify({ devDependencies: { [name]: "*" } });
+        const { root } = repo({ "package.json": manifest });
+        expect((await harness(root, "supply fake-config")).stdout).toContain(
+            `Supplied ${name}@1.2.3`,
+        );
+    });
+
+    it("returns 1 for a package the repository does not declare", async () => {
+        const { root } = repo({ "package.json": "{}" });
+        const result = await harness(
+            root,
+            "supply fake-config || echo undeclared=$?",
+        );
+        expect(result.stdout).toContain("undeclared=1");
+    });
+});
+
+describe("shared", () => {
+    it("points at the repository's own package when it declares one", async () => {
+        const { root } = repo({
+            "package.json": "{}",
+            "bun.lock": lock(integrity),
+        });
+        const result = await harness(
+            root,
+            'shared fake-config; echo "dir=$shared_dir"',
+        );
+        expect(result.stdout).toContain(`dir=${root}/node_modules/${name}`);
+    });
+
+    it("falls back to the actions' own package", async () => {
+        const { root } = repo();
+        const result = await harness(
+            root,
+            'shared fake-config; echo "dir=$shared_dir"',
+        );
+        expect(result.stdout).toContain(`dir=${lib}/../node_modules/${name}`);
+    });
+});

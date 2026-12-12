@@ -5,7 +5,7 @@
       "source": "@chewygumxx/cspell-config",
       "sourceType": "node_modules",
       "skillPath": "skills/adding-spelling-words/SKILL.md",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "via": "@chewygumxx/validate-config",
       "computedHash": "17c565ba1331dddfb27bab2071e3f34a20df3b0d9011654a38c30e1eb6d75762"
     },
@@ -20,9 +20,9 @@
       "source": "@chewygumxx/jactionlint-config",
       "sourceType": "node_modules",
       "skillPath": "skills/composing-github-workflows/SKILL.md",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "via": "@chewygumxx/validate-config",
-      "computedHash": "bd2d195672c51bed77783998566104c59956c3bde695f54e8abd2aa6720badc7"
+      "computedHash": "490c1e2eeeb2e8850c002d1ff9e8c2e12e3007352725f5ebe87fc577eb4e3b8d"
     },
     "configuring-mise-tasks": {
       "source": "@chewygumxx/mise-tasks-config",

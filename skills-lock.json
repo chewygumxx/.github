@@ -28,7 +28,7 @@
       "source": "@chewygumxx/hk-config",
       "sourceType": "node_modules",
       "skillPath": "skills/extending-hk-config/SKILL.md",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "via": "@chewygumxx/validate-config",
       "computedHash": "106609ef30db47d739f2e30b49ac64c3c614fa51ddcef5bc1fdb9edacc5880b8"
     },

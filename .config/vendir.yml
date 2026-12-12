@@ -26,6 +26,12 @@ directories:
                 url: "https://github.com/actions/checkout"
                 ref: "v7"
                 depth: 1
+          - path: chewygumxx-github
+            lazy: true
+            git:
+                url: "https://github.com/chewygumxx/.github"
+                ref: "v1"
+                depth: 1
           - path: hk
             lazy: true
             git:

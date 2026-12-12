@@ -8,6 +8,13 @@ directories:
                 tags:
                     - v7
             path: checkout
+          - configDigest: 8b11c9cf2144dc6c11285c7cacc52d08cef8cd2bde46851b758662307e1c8800
+            git:
+                commitTitle: "chore: release 1.1.2 (#16)"
+                sha: 640bc71688437bfdcc71077148dd191674d58126
+                tags:
+                    - v1
+            path: chewygumxx-github
           - configDigest: 2ded7985d244c04bac681d6a312d55a3cfbae59973199133221d598fb9c81c57
             git:
                 commitTitle: "chore: release v2.14.0 (#1857)..."

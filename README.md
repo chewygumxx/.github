@@ -132,16 +132,16 @@ updates the packages.
 A repository's own configuration of a linter takes precedence, as locally.
 Without one, each action takes the shared package hk-config's step would:
 `jactionlint-config`, `shellcheck-config` (for scripts, and the `run:`
-scripts of workflows), `tombi-config`, `prettier-config`, `yamllint-config`
-and `editorconfig-checker-config`, which leaves indent size to the formatters.
+scripts of workflows), `tombi-config`, `yamllint-config` and
+`editorconfig-checker-config`, which leaves indent size to the formatters.
 `lint-emdash` runs hk-config's `cgxx-lint-emdash`, and `sync-headers` the
 `sync-header-metadata` npm package. A repository that declares one of these
 packages, in `package.json` directly or through a collection such as
 `@chewygumxx/validate-config` that its `bun.lock` or `package-lock.json`
-resolves, is checked by its
-own version, fetched from the npm registry and checked against the lock's
-integrity hash, as its configuration may extend it from `node_modules`, which
-these jobs do not install.
+resolves, is checked by its own version, fetched from the npm registry and
+checked against the lock's integrity hash, as its configuration may extend it
+from `node_modules`, which these jobs do not install. A package `package.json`
+declares by a range, with no lock, takes the registry's latest.
 
 Files are sorted into shell families by extension, zsh startup file name,
 shebang, then a vim modeline such as `filetype=zsh`, which catches autoloaded
@@ -163,9 +163,10 @@ run `--offline`, so schemas come only from tombi's cache.
 Biome does not read YAML, so `lint-yaml` checks it with prettier and yamllint.
 yamllint is given the shared style through `YAMLLINT_CONFIG_FILE`, which it
 reads only when the repository has no `.yamllint` of its own. prettier reads
-`.config/prettierrc.json`, where hk-config's step looks, a configuration it
-finds itself, or else the shared one; it takes indentation from
-`.editorconfig` either way. Pass `editorconfig-args` to give
+`.config/prettierrc.json`, where hk-config's step looks, for every file;
+without one, each file's own configuration, or prettier's defaults, which are
+the house style for YAML. It takes indentation from `.editorconfig` either
+way. Pass `editorconfig-args` to give
 editorconfig-checker further flags.
 
 ## Linting only what changed

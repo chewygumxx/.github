@@ -41,12 +41,16 @@ jobs:
     # As sync-header-metadata.yaml, with the working tree's action. It does
     # not run under act, which cannot push.
     header-sync:
-        if: github.actor != 'nektos/act'
+        if: >-
+            github.actor != 'nektos/act' && (
+                github.event_name != 'pull_request' ||
+                github.event.pull_request.head.repo.full_name == github.repository
+            )
         runs-on: ubuntu-latest
         permissions:
             contents: write
         outputs:
-            sha: ${{ steps.commit.outputs.commit_hash }}
+            sha: ${{ steps.pushed.outputs.sha }}
 
         steps:
             - name: Checkout
@@ -63,6 +67,13 @@ jobs:
               uses: stefanzweifel/git-auto-commit-action@v7
               with:
                   commit_message: "chore: Sync header metadata"
+
+            - name: Report the Pushed Commit
+              id: pushed
+              if: steps.commit.outputs.changes_detected == 'true'
+              env:
+                  SHA: ${{ steps.commit.outputs.commit_hash }}
+              run: echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
     lint:
         needs: header-sync

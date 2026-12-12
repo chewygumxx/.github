@@ -20,10 +20,13 @@
 
 # This repository has no tests of its own: the self-test workflow exercises
 # the actions. `bun test` would otherwise run the tests of the vendored
-# sources under vendor/.
+# sources under vendor/. It extends no template, as mise reads this file
+# from the copy of this repository a caller's runner unpacks to run the
+# actions, where the conf.d links that define the templates are missing.
 [test]
-extends = "cgxx:test"
-run     = "true"
+description = "Run the tests"
+alias       = "t"
+run         = "true"
 
 # The shared task runs a caller's `ci.yaml` from `tasks/act` at v1; this
 # repository's CI is `self-test`, run from its own checkout.

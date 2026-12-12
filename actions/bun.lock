@@ -6,7 +6,7 @@
       "name": "@chewygumxx/github-actions",
       "dependencies": {
         "@chewygumxx/editorconfig-checker-config": "1.1.0",
-        "@chewygumxx/hk-config": "0.7.0",
+        "@chewygumxx/hk-config": "0.8.0",
         "@chewygumxx/jactionlint-config": "0.1.0",
         "@chewygumxx/prettier-config": "1.0.1",
         "@chewygumxx/shellcheck-config": "1.1.0",
@@ -20,7 +20,7 @@
   "packages": {
     "@chewygumxx/editorconfig-checker-config": ["@chewygumxx/editorconfig-checker-config@1.1.0", "", {}, "sha512-QDxCYRjvUu0NP5Z+ygBw8b25xWjQG7W1ROISObssooKuYbPwg4TXr/mnYsc7/jatm/qUGRcKhF3SYznEC29pAA=="],
 
-    "@chewygumxx/hk-config": ["@chewygumxx/hk-config@0.7.0", "", { "peerDependencies": { "@arethetypeswrong/cli": "^0.18.5", "@biomejs/biome": "2.6.8 || 2.6.9", "cspell": "^10.3.6", "knip": "^6.40.0", "markdownlint-cli2": ">=0.23.3 <0.25.0", "prettier": "^3.9.9", "publint": "^0.3.25", "remark-cli": "^12.0.1", "secretlint": "^13.0.7 || ^14.1.0", "sort-package-json": "^4.0.0", "sync-header-metadata": "^2.4.3", "typescript": "^7.0.2" }, "optionalPeers": ["@arethetypeswrong/cli", "@biomejs/biome", "cspell", "knip", "markdownlint-cli2", "prettier", "publint", "remark-cli", "secretlint", "sort-package-json", "sync-header-metadata", "typescript"], "bin": { "cgxx-lint-emdash": "bin/cgxx-lint-emdash", "cgxx-lint-packages": "bin/cgxx-lint-packages" } }, "sha512-ZcmVI8Gfp4zcOBNqXqdVexChgGLUrIgvl4lHUglLKZmWPwAco3XbsgUvpWcZ/qr9we24p9vG6SJXxRxX5Sy1zw=="],
+    "@chewygumxx/hk-config": ["@chewygumxx/hk-config@0.8.0", "", { "peerDependencies": { "@arethetypeswrong/cli": "^0.18.5", "@biomejs/biome": "2.6.8 || 2.6.9", "cspell": "^10.3.6", "knip": "^6.40.0", "markdownlint-cli2": ">=0.23.3 <0.25.0", "prettier": "^3.9.9", "publint": "^0.3.25", "remark-cli": "^12.0.1", "secretlint": "^13.0.7 || ^14.1.0", "sort-package-json": "^4.0.0", "sync-header-metadata": "^2.4.3", "typescript": "^7.0.2" }, "optionalPeers": ["@arethetypeswrong/cli", "@biomejs/biome", "cspell", "knip", "markdownlint-cli2", "prettier", "publint", "remark-cli", "secretlint", "sort-package-json", "sync-header-metadata", "typescript"], "bin": { "cgxx-lint-emdash": "bin/cgxx-lint-emdash", "cgxx-lint-packages": "bin/cgxx-lint-packages" } }, "sha512-EJUrlQc7274tMWixFcGI5y8GLI3iOQ4KZsNUdG7V1LXHX5tcpybty5gsprMxVO1EINU5/iwwGxQlDzilpl0wsg=="],
 
     "@chewygumxx/jactionlint-config": ["@chewygumxx/jactionlint-config@0.1.0", "", {}, "sha512-4PGVcWxZJAyL4LlOUP1KDoN3+U3H3i8PbGxKXY5ckFFB9q5N+x9GCjopE+EIKQh/eAxyuOYFzWDYMFtiJ7DyUw=="],
 

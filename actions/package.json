@@ -5,7 +5,7 @@
     "license": "GPL-3.0-only",
     "dependencies": {
         "@chewygumxx/editorconfig-checker-config": "1.1.0",
-        "@chewygumxx/hk-config": "0.7.0",
+        "@chewygumxx/hk-config": "0.8.0",
         "@chewygumxx/jactionlint-config": "0.1.0",
         "@chewygumxx/prettier-config": "1.0.1",
         "@chewygumxx/shellcheck-config": "1.1.0",

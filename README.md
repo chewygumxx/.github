@@ -185,8 +185,10 @@ every workflow and action whenever any workflow or action changes.
 Everything is checked on `workflow_dispatch`, on the first push of a branch,
 under act, and whenever the last passing commit cannot be found: when the
 caller's token cannot list its workflow runs, or the commit is gone after a
-force push. A public repository's default token can list them; a private one's
-needs `actions: read` granted by the caller.
+force push. A public repository's default token can list them. A private
+one's needs `actions: read`, which `standard.yaml` does not pass on to
+`lint-format`, so a private repository's push runs check every file; a job of
+its own calling `actions/detect` with that permission scopes them.
 
 The linters and the shared configuration are pinned by this repository's tag,
 unless the caller declares the configuration itself, so moving `v1` re-checks
@@ -238,9 +240,10 @@ names; this repository runs `self-test.yaml` against its own checkout in place
 of `v1`. Set `ACT_GITHUB` to a local checkout of this repository to try a
 caller against an unreleased change.
 
-mise keeps its first copy of the task until `mise cache clear`, so after `v1`
-moves, run `mise run --no-cache act` once to fetch it afresh, or set
-`MISE_TASK_REMOTE_NO_CACHE=1` to fetch it on every run.
+mise keeps its first copy of the task until `mise cache clear`. After `v1`
+moves, `mise run --no-cache act` runs a fresh copy that once, and leaves the
+cached one as it was; run `mise cache clear` to replace that, or set
+`MISE_TASK_REMOTE_NO_CACHE=1` to fetch the task on every run.
 
 `header-sync` and `metadata-sync` write to GitHub, so they skip themselves
 under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
@@ -251,9 +254,10 @@ Run `mise install` to set the repository up, then `mise tasks` to see what it
 can do. `mise run check --all` runs what CI's `check` job runs, and
 `mise run act` runs the `self-test` workflow. `mise run test` runs the tests of
 the actions' scripts, under `test/`; `self-test` also runs every lint action on
-three fixture repositories that `test/fixture.sh` makes: one without
-`package.json`, one declaring only the collections, and one with a fault for
-each lint to find. [AGENTS.md](./AGENTS.md) maps each concern to the tool that
+four fixture repositories that `test/fixture.sh` makes: one without
+`package.json`, one declaring only the collections, one holding only a
+composite action and Dependabot's configuration, and one with a fault for each
+lint to find. [AGENTS.md](./AGENTS.md) maps each concern to the tool that
 owns it, and `.config/mise/` is where each is configured; the configuration
 comes from the collections of
 [`chewygumxx/shared-config`](https://github.com/chewygumxx/shared-config).
@@ -261,7 +265,9 @@ comes from the collections of
 ## Versioning
 
 Callers pin a major tag such as `@v1`. Each release is also tagged `vX.Y.Z`,
-with its notes on GitHub, so a caller can see what changed or pin one exactly.
+with its notes on GitHub, so a caller can see what changed. Pinning one fixes
+the workflow called, but not what it calls in turn: the workflows and actions
+reference one another at the major tag, so they follow its moves.
 Compatible changes move the major tag forward, so every caller picks them up on
 its next run; breaking changes get a new major tag, and callers opt in by
 editing the reference.

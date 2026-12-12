@@ -31,11 +31,6 @@ bun = "1.4.5"
 # `prohibit-em-dash@chewygumxx`.
 "aqua:jqlang/jq" = "1"
 
-[env]
-# A change to these makes lint and format select every file. The shared
-# list, and the house style the composite actions lint every caller with.
-CGXX_WIDEN_ON = "bun.lock .config .biome.json .editorconfig .knip.jsonc .markdownlint-cli2.jsonc .secretlintrc.json actions/config"
-
 # Install the packages, then provision the repository: the tools the
 # packages pin, hk's Git hooks and the vendored sources. CI installs its own.
 [[hooks.postinstall]]

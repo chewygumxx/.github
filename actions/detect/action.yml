@@ -36,7 +36,9 @@ outputs:
             here but shuck, with the same shared configuration
         value: ${{ steps.detect.outputs.managed }}
     actions:
-        description: '"true" when workflows exist under .github/workflows'
+        description: >-
+            "true" when workflows, composite actions or Dependabot's
+            configuration are tracked
         value: ${{ steps.detect.outputs.actions }}
     shell:
         description: >-
@@ -112,7 +114,11 @@ runs:
               shuck=$(git ls-files -z -- .shuck.toml shuck.toml | any)
               sh=$("$lib/filetype.sh" sh | any)
               zsh=$("$lib/filetype.sh" zsh | any)
-              actions=$("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml' | any)
+              # Workflows, composite actions anywhere, and Dependabot's
+              # configuration: what jactionlint checks.
+              actions=$("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml' \
+                  '*/action.yml' '*/action.yaml' action.yml action.yaml \
+                  .github/dependabot.yml .github/dependabot.yaml | any)
               shell=false
               [[ $sh == true && $shuck == false ]] && shell=true
               [[ $shuck == true ]] && zsh=true

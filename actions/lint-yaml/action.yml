@@ -43,7 +43,9 @@ runs:
               install: false
               add_shims_to_path: false
               working_directory: ${{ github.action_path }}/..
-              cache_key_prefix: chewygumxx-lint
+              # Restoring a cache of the few small linters takes as long as
+              # installing them.
+              cache: false
 
         - name: Install prettier and yamllint
           if: steps.scope.outputs.scope != 'none'

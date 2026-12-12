@@ -103,11 +103,22 @@ describe("scope.sh", () => {
     });
 
     it("checks everything when a file configuring the linter changed", () => {
-        const { root, head } = repo({ "a.yaml": "", "bun.lock": "{}" });
-        commit(root, { "bun.lock": "{ }" });
-        expect(scope(root, "yaml", head)).toBe("all");
-        expect(scope(root, "editorconfig", head)).toBe("all");
-        expect(scope(root, "toml", head)).toBe("all");
+        for (const lockfile of ["bun.lock", "package-lock.json"]) {
+            const { root, head } = repo({ "a.yaml": "", [lockfile]: "{}" });
+            commit(root, { [lockfile]: "{ }" });
+            for (const kind of [
+                "actions",
+                "shell",
+                "toml",
+                "yaml",
+                "editorconfig",
+            ])
+                expect([lockfile, kind, scope(root, kind, head)]).toEqual([
+                    lockfile,
+                    kind,
+                    "all",
+                ]);
+        }
     });
 
     it("rejects an unknown kind", () => {
@@ -149,6 +160,8 @@ describe("managed.sh", () => {
             2,
         );
         expect(managed({ "package-lock.json": lock })).toBe("true");
+        const compact = JSON.stringify(JSON.parse(lock));
+        expect(managed({ "package-lock.json": compact })).toBe("true");
     });
 
     it("is false otherwise", () => {

@@ -136,7 +136,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                kind: [bare, collection, dirty]
+                kind: [bare, collection, dirty, action]
 
         steps:
             - name: Checkout
@@ -193,6 +193,7 @@ jobs:
               env:
                   KIND: ${{ matrix.kind }}
                   MANAGED: ${{ steps.detect.outputs.managed }}
+                  ACTIONS: ${{ steps.detect.outputs.actions }}
                   OUTCOMES: >-
                       ${{ steps.actions.outcome }} ${{ steps.shell.outcome }}
                       ${{ steps.zsh.outcome }} ${{ steps.toml.outcome }}
@@ -212,6 +213,10 @@ jobs:
                   done
                   if [[ $MANAGED != "$managed" ]]; then
                       echo "::error::detect reported managed=$MANAGED, not $managed"
+                      status=1
+                  fi
+                  if [[ $ACTIONS != true ]]; then
+                      echo "::error::detect reported actions=$ACTIONS, not true"
                       status=1
                   fi
                   exit "$status"

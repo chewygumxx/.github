@@ -147,14 +147,17 @@ prettier configuration applies as usual.
 
 A repository's configuration may come from a shared package in
 `node_modules/@chewygumxx`, which these jobs do not install. When the
-repository declares one in `package.json` and has not installed it, the action
-that needs it fetches it from the npm registry while its linter runs: the
-version `bun.lock` resolves, checked against the lock's integrity hash, or the
-latest without a lock. `lint-yaml` supplies `prettier-config` and
-`yamllint-config`. `lint-shell` passes `shellcheck-config` to shellcheck with
-`--rcfile`, and `lint-actions` passes `jactionlint-config` to jactionlint with
-`--config-file`, as hk-config's steps do, unless the repository has a
-`.shellcheckrc` or `.github/jactionlint.yaml` of its own. Without either
+repository declares one in `package.json`, directly or through a collection
+such as `@chewygumxx/validate-config` that its `bun.lock` resolves, and has not
+installed it, the action that needs it fetches it from the npm registry while
+its linter runs: the version `bun.lock` resolves, checked against the lock's
+integrity hash, or the latest without a lock. `lint-yaml` supplies
+`prettier-config` and `yamllint-config`, and `lint-toml` supplies
+`tombi-config` for a tombi configuration that extends it. `lint-shell` passes
+`shellcheck-config` to shellcheck with `--rcfile`, and `lint-actions` passes
+`jactionlint-config` to jactionlint with `--config-file`, as hk-config's steps
+do, unless the repository has a `.shellcheckrc` or `.github/jactionlint.yaml` of
+its own. Without either
 jactionlint configuration, `lint-actions` runs the `correctness` profile,
 actionlint's checks, which a `.github/actionlint.yaml` may still configure.
 jactionlint gives shellcheck the repository's own `.shellcheckrc` for `run:`

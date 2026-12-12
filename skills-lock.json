@@ -16,6 +16,14 @@
       "version": "0.2.1",
       "computedHash": "4c0161bed0ed642ce7749761cdb2ab0c36672eb25ad7b5fbb92dceed4653a096"
     },
+    "composing-github-workflows": {
+      "source": "@chewygumxx/jactionlint-config",
+      "sourceType": "node_modules",
+      "skillPath": "skills/composing-github-workflows/SKILL.md",
+      "version": "0.2.0",
+      "via": "@chewygumxx/validate-config",
+      "computedHash": "bd2d195672c51bed77783998566104c59956c3bde695f54e8abd2aa6720badc7"
+    },
     "configuring-mise-tasks": {
       "source": "@chewygumxx/mise-tasks-config",
       "sourceType": "node_modules",

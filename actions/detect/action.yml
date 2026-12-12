@@ -29,6 +29,12 @@ outputs:
             Commit the lints may diff against, for the lint actions' `base`;
             empty when every file must be checked
         value: ${{ steps.detect.outputs.base }}
+    managed:
+        description: >-
+            "true" when the repository's lockfile resolves
+            `@chewygumxx/hk-config`: its own `check` then runs every linter
+            here but shuck, with the same shared configuration
+        value: ${{ steps.detect.outputs.managed }}
     actions:
         description: '"true" when workflows exist under .github/workflows'
         value: ${{ steps.detect.outputs.actions }}
@@ -113,6 +119,11 @@ runs:
               toml=$("$lib/tracked.sh" '*.toml' | any)
               yaml=$("$lib/tracked.sh" '*.yaml' '*.yml' | any)
               editorconfig=$("$lib/tracked.sh" .editorconfig | any)
+              managed=false
+              if grep -qF '"@chewygumxx/hk-config": ["@chewygumxx/hk-config@' bun.lock 2>/dev/null ||
+                  grep -qF '"node_modules/@chewygumxx/hk-config"' package-lock.json 2>/dev/null; then
+                  managed=true
+              fi
               base=$("$lib/base.sh")
               # KIND PRESENT
               scope() {
@@ -130,6 +141,7 @@ runs:
               editorconfig_scope=$(scope editorconfig "$editorconfig")
               emdash_scope=$(scope emdash true)
               {
+                  echo "managed=$managed"
                   echo "actions=$actions"
                   echo "shell=$shell"
                   echo "zsh=$zsh"

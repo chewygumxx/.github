@@ -30,3 +30,6 @@ node_modules/
 # repository to run its actions, and fails on a symlink whose target,
 # in node_modules, it does not have.
 /.config/mise/conf.d/
+
+# Linked by actions/lib/setup-tools.sh when an action runs
+/actions/.config/

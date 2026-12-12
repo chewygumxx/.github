@@ -1,0 +1,42 @@
+// vim:set expandtab shiftwidth=4 filetype=jsonc:
+// SPDX-License-Identifier: GPL-3.0-only
+
+//
+//
+// ~chewygumxx/.github.git
+// ::: :/.knip.jsonc
+//
+//
+
+// https://knip.dev/reference/configuration
+//
+// knip finds the entry files by itself; this file lists only what it cannot
+// see. Files are globs; dependencies and binaries, regular expressions.
+{
+    "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+    "ignoreDependencies": [
+        // The collections, which install the configurations the hk steps,
+        // hk.pkl and the conf.d links read and the CLIs the steps run, none
+        // of which knip sees; and the skills, which the skills CLI links.
+        "@chewygumxx/.+",
+        // Extended by @chewygumxx/commitlint-config, which depends on it.
+        "@commitlint/config-conventional"
+    ],
+    // The tool manager, which `package.json` runs for its `check`.
+    "ignoreBinaries": ["mise"],
+    // Their configurations, which knip reads only when it is told to: the
+    // CLIs are the collections' dependencies, not this repository's, and
+    // prettier and remark are configured under `.config/`.
+    "commitlint": {
+        "config": [".commitlintrc.mts"]
+    },
+    "prettier": {
+        "config": [".config/prettierrc.json"]
+    },
+    "remark": {
+        "config": [".config/remarkrc.json"]
+    },
+    "typescript": {
+        "config": ["tsconfig.json"]
+    }
+}

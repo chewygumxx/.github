@@ -84,8 +84,8 @@ describe("declares", () => {
         const manifest = JSON.stringify({
             optionalDependencies: { [name]: "1" },
         });
-        expect(declares(manifest, name)).toBe(true);
-        expect(declares("{}", name)).toBe(false);
+        expect(declares(manifest, name)).toBe("1");
+        expect(declares("{}", name)).toBeUndefined();
     });
 });
 
@@ -109,10 +109,20 @@ describe("lockfile.mjs", () => {
         );
     });
 
-    it("prints latest for a package declared but not locked", () => {
-        const manifest = JSON.stringify({ devDependencies: { [name]: "*" } });
+    it("prints latest for a range declared but not locked", () => {
+        const manifest = JSON.stringify({
+            devDependencies: { [name]: "^1.0.0" },
+        });
         const { root } = repo({ "package.json": manifest });
         expect(run(root, "bun", [cli, name]).stdout).toBe("latest -\n");
+    });
+
+    it("prints the exact version declared but not locked", () => {
+        const manifest = JSON.stringify({
+            devDependencies: { [name]: "2.4.3" },
+        });
+        const { root } = repo({ "package.json": manifest });
+        expect(run(root, "bun", [cli, name]).stdout).toBe("2.4.3 -\n");
     });
 
     it("exits 1 for an undeclared package, or no package.json", () => {

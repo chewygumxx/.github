@@ -16,8 +16,9 @@
 // NAME, as "VERSION INTEGRITY": from `bun.lock`, or else
 // `package-lock.json`, wherever in the tree the lock places it, so a package
 // a collection depends on counts. A package `package.json` declares but no
-// lock resolves prints "latest -". Exits 1 when the repository does not
-// declare the package at all, and 2 on a lockfile it cannot read.
+// lock resolves prints its version, "VERSION -", when the declaration is an
+// exact one, and "latest -" for a range. Exits 1 when the repository does
+// not declare the package at all, and 2 on a lockfile it cannot read.
 
 import { existsSync, readFileSync } from "node:fs";
 
@@ -69,16 +70,26 @@ export function fromPackageLock(text, name) {
 }
 
 /**
+ * The specifier `package.json` declares the package with, if any.
  * @param {string} text
  * @param {string} name
+ * @returns {string | undefined}
  */
 export function declares(text, name) {
     /** @type {Record<string, Record<string, string> | undefined>} */
     const manifest = JSON.parse(text);
-    return ["dependencies", "devDependencies", "optionalDependencies"].some(
-        (field) => Object.hasOwn(manifest[field] ?? {}, name),
-    );
+    for (const field of [
+        "dependencies",
+        "devDependencies",
+        "optionalDependencies",
+    ]) {
+        const spec = manifest[field]?.[name];
+        if (spec !== undefined) return spec;
+    }
+    return undefined;
 }
+
+const exact = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 /**
  * @param {string} name
@@ -92,9 +103,9 @@ export function resolve(name) {
           ? fromPackageLock(readFileSync("package-lock.json", "utf8"), name)
           : undefined;
     if (locked) return locked;
-    return declares(readFileSync("package.json", "utf8"), name)
-        ? "latest"
-        : undefined;
+    const spec = declares(readFileSync("package.json", "utf8"), name);
+    if (spec === undefined) return undefined;
+    return exact.test(spec) ? { version: spec, integrity: "" } : "latest";
 }
 
 if (import.meta.main) {

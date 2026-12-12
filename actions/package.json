@@ -11,7 +11,7 @@
         "@chewygumxx/shellcheck-config": "1.1.0",
         "@chewygumxx/tombi-config": "0.0.2",
         "@chewygumxx/yamllint-config": "1.0.1",
-        "prettier": "3.10.1",
+        "prettier": "3.10.2",
         "sync-header-metadata": "2.4.3"
     }
 }

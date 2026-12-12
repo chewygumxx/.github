@@ -11,9 +11,8 @@
 name: Lint YAML
 description: >-
     Checks formatting of tracked YAML files with prettier and lints them with
-    yamllint. Uses the repository's configurations, including a declared
-    `@chewygumxx/prettier-config` or `@chewygumxx/yamllint-config`, or the
-    house style without them.
+    yamllint. Uses the repository's configurations, or else
+    `@chewygumxx/prettier-config` and `@chewygumxx/yamllint-config`.
 
 inputs:
     base:
@@ -49,7 +48,7 @@ runs:
         - name: Install prettier and yamllint
           if: steps.scope.outputs.scope != 'none'
           shell: bash
-          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" node aqua:astral-sh/uv npm:prettier pypi:yamllint'
+          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" uv yamllint'
 
         - name: Lint and Check Formatting
           if: steps.scope.outputs.scope != 'none'

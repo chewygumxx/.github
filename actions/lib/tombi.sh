@@ -9,11 +9,12 @@
 #
 #
 
-# Checks formatting and lints every tracked TOML file with tombi, offline,
-# as chewygumxx/nvim-config does. tombi has no option naming a configuration
-# file, but it falls back to a user-level one under `XDG_CONFIG_HOME`: that is
-# pointed at `actions/config`, whose `tombi/config.toml` is the house style,
-# and a configuration in the repository still takes precedence.
+# Checks formatting and lints every tracked TOML file with tombi, offline, as
+# @chewygumxx/hk-config's `tombi` step does. tombi has no option naming a
+# configuration file, but it falls back to a user-level one under
+# `XDG_CONFIG_HOME`: a scratch one, linked to @chewygumxx/tombi-config. A
+# configuration in the repository, which may extend that package, still
+# takes precedence.
 
 set -euo pipefail
 
@@ -24,13 +25,15 @@ mapfile -d '' files < <("$lib/tracked.sh" '*.toml')
 wait "$!"
 ((${#files[@]})) || exit 0
 
-export XDG_CONFIG_HOME=$lib/../config
-
-# A repository's own tombi configuration may extend
-# `@chewygumxx/tombi-config` from `node_modules`, which is not installed here.
 # shellcheck source=actions/lib/shared-config.sh
 source "$lib/shared-config.sh"
-supply tombi-config || true
+shared tombi-config
+
+XDG_CONFIG_HOME=$(mktemp -d)
+shared_scratch "$XDG_CONFIG_HOME"
+mkdir -- "$XDG_CONFIG_HOME/tombi"
+ln -s -- "$shared_dir/tombi.toml" "$XDG_CONFIG_HOME/tombi/config.toml"
+export XDG_CONFIG_HOME
 
 status=0
 tombi format --check --diff --offline -- "${files[@]}" || status=1

@@ -11,7 +11,8 @@
 name: Lint TOML
 description: >-
     Checks formatting and lints tracked TOML files with tombi, offline. Uses
-    the repository's tombi configuration, or the house style without one.
+    the repository's tombi configuration, or `@chewygumxx/tombi-config`
+    without one.
 
 inputs:
     base:
@@ -47,7 +48,7 @@ runs:
         - name: Install tombi
           if: steps.scope.outputs.scope != 'none'
           shell: bash
-          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" aqua:tombi-toml/tombi'
+          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" tombi'
 
         - name: Lint and Check Formatting
           if: steps.scope.outputs.scope != 'none'

@@ -3,8 +3,10 @@ ctime: 2026-10-05
 mtime: 2026-10-05
 spdx: GPL-3.0-only
 title: ".github"
-description:
+description: Shared GitHub configuration for chewygumxx repositories
 tags:
+  - github
+  - repository
 ---
 
 <!--
@@ -213,28 +215,22 @@ steps:
 `mise run act` runs a repository's CI workflow in Docker with
 [act](https://github.com/nektos/act), as a push of `HEAD` against the working
 tree, uncommitted changes included. Arguments pass through to act, such as
-`-j check` for one job. A repository references the shared task from a
-hidden task, and runs it through a visible one:
+`-j check` for one job.
+
+A repository that links `std.task.toml` from
+[`@chewygumxx/mise-tasks-config`](https://www.npmjs.com/package/@chewygumxx/mise-tasks-config)
+into `.config/mise/conf.d/`, as a scaffolded one does, has the task already.
+Any other references the shared file itself; `git::` file tasks are
+experimental, and without the setting mise warns and act never runs:
 
 ```toml
 [settings]
 experimental = true
 
 [act]
-extends = "cgxx:act"
-
-[act-cached]
-description = "[Internal] Run CI locally with act"
+description = "Run CI locally with act"
 file        = "git::https://github.com/chewygumxx/.github.git//tasks/act?ref=v1"
-hide        = true
 ```
-
-The `cgxx:act` template, from
-[`@chewygumxx/mise-tasks-config`](https://www.npmjs.com/package/@chewygumxx/mise-tasks-config),
-runs `mise run --no-cache act-cached`, so each run fetches the task afresh;
-mise would otherwise keep its first copy past any move of `v1`. Without the
-template, give `act` that `run` itself. `git::` file tasks are experimental:
-without the setting, mise warns and act never runs.
 
 The task runs `.github/workflows/ci.yaml`, or the workflow `ACT_WORKFLOW`
 names; this repository runs `self-test.yaml` against its own checkout in place
@@ -243,6 +239,16 @@ caller against an unreleased change.
 
 `header-sync` and `metadata-sync` write to GitHub, so they skip themselves
 under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
+
+## Development
+
+Run `mise install` to set the repository up, then `mise tasks` to see what it
+can do. `mise run check --all` runs what CI's `check` job runs, and
+`mise run act` runs the `self-test` workflow, which exercises the actions on
+this repository. [AGENTS.md](./AGENTS.md) maps each concern to the tool that
+owns it, and `.config/mise/` is where each is configured; the configuration
+comes from the collections of
+[`chewygumxx/shared-config`](https://github.com/chewygumxx/shared-config).
 
 ## Versioning
 

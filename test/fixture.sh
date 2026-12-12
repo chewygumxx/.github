@@ -20,6 +20,8 @@
 #               only the collections: each lint supplies the configuration
 #               packages they resolve, and passes
 #   dirty       no package.json, and a fault for every lint to find
+#   action      a composite action and Dependabot's configuration, and no
+#               workflow: jactionlint still checks them, and passes
 #
 # Files already in DIR, such as this repository's checkout, are ignored.
 
@@ -91,6 +93,34 @@ jobs:
         runs-on: ${{ matrix.os }}
         steps:
             - run: echo test
+END
+    ;;
+action)
+    rmdir .github/workflows
+    cat >action.yml <<'END'
+name: Greet
+description: Greets the name given.
+
+inputs:
+    name:
+        description: Whom to greet
+        required: true
+
+runs:
+    using: composite
+    steps:
+        - shell: bash
+          env:
+              NAME: ${{ inputs.name }}
+          run: echo "Hello, $NAME"
+END
+    cat >.github/dependabot.yml <<'END'
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: weekly
 END
     ;;
 *)

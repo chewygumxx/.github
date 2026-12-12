@@ -11,7 +11,7 @@
 name: Lint Em Dashes
 description: >-
     Fails on any em dash (U+2014) in a tracked text file, which the house style
-    prohibits. Needs only git.
+    prohibits, with `@chewygumxx/hk-config`'s `cgxx-lint-emdash`.
 
 inputs:
     base:
@@ -33,6 +33,20 @@ runs:
               scope=$("$GITHUB_ACTION_PATH/../lib/scope.sh" emdash)
               echo "scope=$scope" >> "$GITHUB_OUTPUT"
               [[ $scope != changed ]] || echo "base=$LINT_BASE" >> "$GITHUB_OUTPUT"
+
+        - name: Setup mise
+          if: steps.scope.outputs.scope != 'none'
+          uses: jdx/mise-action@v5
+          with:
+              install: false
+              add_shims_to_path: false
+              working_directory: ${{ github.action_path }}/..
+              cache_key_prefix: chewygumxx-lint
+
+        - name: Install the shared configuration
+          if: steps.scope.outputs.scope != 'none'
+          shell: bash
+          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh"'
 
         - name: Lint
           if: steps.scope.outputs.scope != 'none'

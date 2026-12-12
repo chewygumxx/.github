@@ -25,7 +25,8 @@ source "$lib/shared-config.sh"
 
 args=()
 if [[ -e .github/jactionlint.yaml || -e .github/jactionlint.yml ]]; then
-    :
+    # It may extend @chewygumxx/jactionlint-config from node_modules.
+    supply jactionlint-config || true
 elif [[ -e .github/actionlint.yaml || -e .github/actionlint.yml ]]; then
     args=(--profile correctness)
 else

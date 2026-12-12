@@ -41,7 +41,11 @@ if ! git cat-file -e "$LINT_BASE^{commit}" 2>/dev/null; then
     exit 0
 fi
 
-shuck_configured() { [[ -n $(git ls-files -- .shuck.toml shuck.toml) ]]; }
+shuck_configured() {
+    local configured
+    configured=$(git ls-files -- .shuck.toml shuck.toml)
+    [[ -n $configured ]]
+}
 
 # Each kind: the files configuring its linter, then a command listing its
 # files. Shared configurations come from package.json, at the version
@@ -68,7 +72,8 @@ zsh)
     list=("$lib/filetype.sh" zsh)
     ;;
 toml)
-    config=(.tombi.toml tombi.toml .config/tombi.toml pyproject.toml)
+    config=(.tombi.toml tombi.toml .config/tombi.toml pyproject.toml
+        package.json bun.lock)
     list=("$lib/tracked.sh" '*.toml')
     ;;
 yaml)

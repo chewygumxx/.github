@@ -19,10 +19,18 @@ set -euo pipefail
 
 lib=$(cd "$(dirname "$0")" && pwd)
 
+# shellcheck disable=SC2312 # wait checks the substitution's status.
 mapfile -d '' files < <("$lib/tracked.sh" '*.toml')
+wait "$!"
 ((${#files[@]})) || exit 0
 
 export XDG_CONFIG_HOME=$lib/../config
+
+# A repository's own tombi configuration may extend
+# `@chewygumxx/tombi-config` from `node_modules`, which is not installed here.
+# shellcheck source=actions/lib/shared-config.sh
+source "$lib/shared-config.sh"
+supply tombi-config || true
 
 status=0
 tombi format --check --diff --offline -- "${files[@]}" || status=1

@@ -1,5 +1,6 @@
 # vim:set expandtab shiftwidth=4 filetype=toml:
 # SPDX-License-Identifier: GPL-3.0-only
+#:schema https://mise.jdx.dev/schema/mise.json
 
 #
 #
@@ -9,26 +10,20 @@
 #
 
 #
-# Linters for the composite actions beside this file. Each action installs
-# only its own tools from here, with this directory as mise's working
-# directory, so the calling repository's `mise.toml` is never consulted and
-# every caller lints with the same versions. Versions follow
-# chewygumxx/nvim-config and chewygumxx/zsh-config.
+# What the composite actions beside this file need before, and besides, the
+# shared configuration packages `package.json` pins. Each action installs
+# its tools from this directory, so the calling repository's own mise
+# configuration is never consulted and every caller lints alike.
+# `lib/setup-tools.sh` installs Bun from here, the packages with it, then
+# links @chewygumxx/hk-config's `tools.toml`, the linters' pins, into
+# `.config/mise/conf.d/`. The link is made at run time, not committed:
+# GitHub's runner fails to unpack an action whose repository holds a link
+# into `node_modules`.
 #
 
 [tools]
-"aqua:editorconfig-checker/editorconfig-checker" = "4.0.2"
-"aqua:jdx/jactionlint"                           = "2.7.1"
-"aqua:koalaman/shellcheck"                       = "0.11.0"
-"aqua:mvdan/sh"                                  = "3.14.1"
-"aqua:tombi-toml/tombi"                          = "1.11.3"
+bun = "1.4.5"
 
-# Not in the mise registry, so it comes from its GitHub releases.
+# shuck, which hk-config has no step for, so no shared package pins. Not in
+# the mise registry, so it comes from its GitHub releases.
 "github:ewhauser/shuck" = "0.2.3"
-
-# YAML. prettier is an npm package and yamllint a Python one; mise installs
-# them with the Node and uv pinned here rather than whatever the runner has.
-node                = "24.21.0"
-"aqua:astral-sh/uv" = "0.12.19"
-"npm:prettier"      = "3.9.9"
-"pypi:yamllint"     = "1.38.0"

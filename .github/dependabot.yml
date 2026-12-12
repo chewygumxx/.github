@@ -10,8 +10,10 @@
 
 version: 2
 updates:
+    # The development packages, and the shared configuration packages the
+    # composite actions pin in actions/package.json.
     - package-ecosystem: bun
-      directory: /
+      directories: ["/", "/actions"]
       schedule:
           interval: weekly
       commit-message:

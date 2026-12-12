@@ -126,6 +126,96 @@ jobs:
               with:
                   base: ${{ steps.detect.outputs.base }}
 
+    # The actions, from the working tree, on repositories unlike this one
+    # (see test/fixture.sh): each lint passes the clean ones, supplying a
+    # collection's configuration packages, and fails the dirty one.
+    fixtures:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix:
+                kind: [bare, collection, dirty]
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  path: .self
+                  persist-credentials: false
+
+            - name: Make the Fixture
+              env:
+                  KIND: ${{ matrix.kind }}
+              run: .self/test/fixture.sh "$KIND" .
+
+            - name: Detect
+              id: detect
+              uses: ./.self/actions/detect
+
+            - name: Lint Workflows
+              id: actions
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-actions
+
+            - name: Lint Shell Scripts
+              id: shell
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-shell
+
+            - name: Lint Zsh
+              id: zsh
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-zsh
+
+            - name: Lint TOML
+              id: toml
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-toml
+
+            - name: Lint YAML
+              id: yaml
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-yaml
+
+            - name: Lint EditorConfig
+              id: editorconfig
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-editorconfig
+
+            - name: Lint Em Dashes
+              id: emdash
+              continue-on-error: ${{ matrix.kind == 'dirty' }}
+              uses: ./.self/actions/lint-emdash
+
+            - name: Check the Outcomes
+              env:
+                  KIND: ${{ matrix.kind }}
+                  MANAGED: ${{ steps.detect.outputs.managed }}
+                  OUTCOMES: >-
+                      ${{ steps.actions.outcome }} ${{ steps.shell.outcome }}
+                      ${{ steps.zsh.outcome }} ${{ steps.toml.outcome }}
+                      ${{ steps.yaml.outcome }} ${{ steps.editorconfig.outcome }}
+                      ${{ steps.emdash.outcome }}
+              run: |
+                  expected=success
+                  [[ $KIND != dirty ]] || expected=failure
+                  managed=false
+                  [[ $KIND != collection ]] || managed=true
+                  status=0
+                  for outcome in $OUTCOMES; do
+                      if [[ $outcome != "$expected" ]]; then
+                          echo "::error::A lint's outcome was $outcome, not $expected: $OUTCOMES"
+                          status=1
+                      fi
+                  done
+                  if [[ $MANAGED != "$managed" ]]; then
+                      echo "::error::detect reported managed=$MANAGED, not $managed"
+                      status=1
+                  fi
+                  exit "$status"
+
     commitlint:
         permissions:
             contents: read

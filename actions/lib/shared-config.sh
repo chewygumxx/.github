@@ -19,7 +19,7 @@
 # actions pin its packages in `actions/package.json`, which
 # `setup-tools.sh` installs beside them. A repository that declares one of
 # them itself, in `package.json` directly or through a collection its
-# `bun.lock` resolves, is checked by its own version instead, as its local
+# lockfile resolves, is checked by its own version instead, as its local
 # hooks are.
 #
 # `shared NAME` sets `shared_dir` to `@chewygumxx/NAME`: the repository's,
@@ -28,15 +28,17 @@
 # `supply NAME` puts `@chewygumxx/NAME`, when the repository declares it,
 # into its `node_modules`, which these jobs do not install, so a
 # configuration that extends or names it resolves: the version its
-# `bun.lock` resolves (the latest without one), fetched from the npm
-# registry and checked against the lock's integrity hash. `supply_package`
+# `bun.lock` or `package-lock.json` resolves (see lockfile.mjs; the latest
+# without one), fetched from the npm registry, or CGXX_NPM_REGISTRY, and
+# checked against the lock's integrity hash. Bun must be on PATH. `supply_package`
 # does the same for any package, named in full. Each returns 0 when the
 # package is then in place, and 1 when the repository does not declare it;
 # any other failure exits. What was created is removed on exit, so a later step in the
 # caller's job sees the checkout as it was; this file owns the EXIT trap.
 
-shared_registry=https://registry.npmjs.org
-shared_house=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/node_modules
+shared_registry=${CGXX_NPM_REGISTRY:-https://registry.npmjs.org}
+shared_lib=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+shared_house=$shared_lib/../node_modules
 
 shared_created=()
 # shellcheck disable=SC2329 # Invoked by the trap.
@@ -59,26 +61,20 @@ supply() {
 supply_package() {
     local name=$1
     local dir=node_modules/$name
-    local entry version integrity metadata tarball created tgz digest
+    local resolved version integrity metadata tarball created tgz digest
     [[ -e $dir ]] && return 0
-    [[ -f package.json ]] || return 1
 
-    # One line per package: "name": ["name@version", "", {...}, "sha512-..."]
-    # A package the lock resolves is declared through a collection, if not
-    # in package.json itself.
-    entry=$(grep -m 1 -F "    \"$name\": [\"$name@" bun.lock 2>/dev/null || true)
-    if [[ -z $entry ]]; then
-        jq -e --arg name "$name" \
-            '(.dependencies // {}) + (.devDependencies // {}) | has($name)' \
-            package.json >/dev/null || return 1
-    fi
-    if [[ -n $entry ]]; then
-        version=$(sed -E 's/^[^[]*\["[^"]*@([^"@]+)".*/\1/' <<<"$entry")
-        integrity=$(grep -oE '"sha512-[A-Za-z0-9+/=]+"' <<<"$entry")
-        integrity=${integrity//\"/}
-    else
-        version=latest
-    fi
+    # The version the repository's lockfile resolves, wherever a collection
+    # places it, or the latest of one only package.json declares.
+    local status=0
+    resolved=$(bun "$shared_lib/lockfile.mjs" "$name") || status=$?
+    case $status in
+    0) ;;
+    1) return 1 ;;
+    *) exit "$status" ;;
+    esac
+    read -r version integrity <<<"$resolved"
+    [[ $integrity == - ]] && integrity=
 
     metadata=$(curl -fsSL --retry 3 "$shared_registry/$name/$version")
     tarball=$(jq -r .dist.tarball <<<"$metadata")

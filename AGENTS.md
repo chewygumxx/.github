@@ -50,7 +50,7 @@ not a script elsewhere, to change what a task does.
 | Agent skills | `skills` | the skills CLI | `skills-lock.json` |
 | Dependency source | `vendir` | vendir, into `vendor/` | `.config/vendir.yml` |
 | Worktrees | | worktrunk, running `mise install` in each | `.config/overlay/wt.toml` |
-| Linting callers | | the composite actions, pinned in `actions/mise.toml` | `actions/config/` |
+| Linting callers | | the composite actions, by shared-config's packages | `actions/package.json`, `actions/mise.toml` |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
 which the file named here extends or imports; a setting of this
@@ -89,19 +89,26 @@ the whole project, and the tests, are left to CI, so run
 `mise run check --all` before pushing a change that may affect them. Fix
 what a hook reports; never skip it.
 
-The `self-test` workflow is this repository's CI. It runs the composite
-actions from the working tree against this repository, the reusable
-`commitlint.yaml` over the new commits, and the reusable `lint.yaml`,
-which runs `mise run check --all`. `mise run act` runs it locally in
-Docker.
+The `self-test` workflow is this repository's CI, its own standard
+workflow. It syncs the file headers with the working tree's
+`sync-headers` action, runs the composite actions from the working tree
+against this repository, the reusable `commitlint.yaml` over the new
+commits and `lint.yaml`, which runs `mise run check --all`, and, on a
+push to `main`, applies `.repo-metadata.jsonc`. `mise run act` runs it
+locally in Docker, without the syncs.
 
 ## Versioning
 
 Callers pin the `v1` tag, and the workflows reference the actions and
 each other at `v1` too. Compatible changes move the tag forward once
-`self-test` passes; a breaking change needs a new major tag. The house
-style in `actions/config/` is a copy of `@chewygumxx/yamllint-config` and
-`@chewygumxx/tombi-config`: keep them identical.
+`self-test` passes; a breaking change needs a new major tag.
+
+The actions take every house configuration from the
+`chewygumxx/shared-config` packages `actions/package.json` pins, and the
+linters' versions from `@chewygumxx/hk-config`'s `tools.toml`. Never copy
+a configuration into this repository: change it in shared-config, release
+it, then bump the pin. Read the `composing-github-workflows` skill before
+writing a workflow or action.
 
 ## Skills and Sources
 
@@ -118,7 +125,8 @@ pinned versions. Read it rather than guessing at a tool's behaviour.
 ## Repository Metadata
 
 `.repo-metadata.jsonc` holds the GitHub repository's description, topics
-and licence, for `sync-repo-metadata.yaml` to apply. Edit those settings
-there, never in GitHub's web interface.
+and licence. `self-test` applies it on every push to `main`, so edit
+those settings there, never in GitHub's web interface: nothing rejects a
+web edit, and the next push silently reverts it.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

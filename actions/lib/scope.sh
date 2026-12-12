@@ -79,12 +79,13 @@ toml)
 yaml)
     # prettier takes indentation from .editorconfig.
     config=(.yamllint .yamllint.yaml .yamllint.yml '.prettierrc*'
-        'prettier.config.*' .prettierignore .editorconfig '*/.editorconfig'
-        package.json bun.lock)
+        'prettier.config.*' .config/prettierrc.json .prettierignore
+        .editorconfig '*/.editorconfig' package.json bun.lock)
     list=("$lib/tracked.sh" '*.yaml' '*.yml')
     ;;
 editorconfig)
-    config=(.editorconfig '*/.editorconfig' .editorconfig-checker.json .ecrc)
+    config=(.editorconfig '*/.editorconfig' .editorconfig-checker.json .ecrc
+        package.json bun.lock)
     list=("$lib/tracked.sh")
     ;;
 emdash)

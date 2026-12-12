@@ -21,9 +21,12 @@
 # left to that repository's own checks, so CI and local hooks agree. YAML is
 # checked here because Biome does not read it.
 #
-# A repository whose lockfile resolves @chewygumxx/hk-config (the `managed`
-# output) runs these same linters, with the same shared configuration, in
-# its own `check`, so only shuck, for which hk-config has no step, runs here.
+# A repository whose `check` script runs hk-config's lint steps, as one made
+# by create-repo does, says so with `check-lints: true`: it runs these same
+# linters with the same shared configuration, so only shuck, for which
+# hk-config has no step, runs here. A lockfile resolving hk-config (the
+# `managed` output) is not proof of that, as a repository may take a subset
+# of its steps.
 #
 #   jobs:
 #       lint-format:
@@ -68,11 +71,16 @@ on:
                 default: true
             check:
                 description: >-
-                    Whether the caller runs the repository's `check` script,
-                    which a managed repository's lints are left to; without
-                    it, a notice says a job of the caller's must
+                    Unused: kept for callers of v1.1; see check-lints
                 type: boolean
                 default: true
+            check-lints:
+                description: >-
+                    The repository's `check` script, which a job of the
+                    caller's runs, runs hk-config's lint steps: leave all but
+                    zsh to it
+                type: boolean
+                default: false
             editorconfig-args:
                 description: Further arguments for editorconfig-checker
                 type: string
@@ -81,7 +89,7 @@ on:
             managed:
                 description: >-
                     "true" when the repository's lockfile resolves
-                    @chewygumxx/hk-config, whose `check` lints all but zsh
+                    @chewygumxx/hk-config
                 value: ${{ jobs.detect.outputs.managed }}
             actions:
                 description: >-
@@ -141,19 +149,17 @@ jobs:
               id: detect
               uses: chewygumxx/.github/actions/detect@v1
 
-            # A notice, not a warning: a repository with its own check job,
-            # such as one that varies its script or ref, is linted rightly.
-            - name: Note Who Lints
-              if: steps.detect.outputs.managed == 'true' && !inputs.check
+            - name: Note Duplicate Lints
+              if: steps.detect.outputs.managed == 'true' && !inputs.check-lints
               run: >-
-                  echo "::notice title=Linted by check::The lockfile resolves
-                  @chewygumxx/hk-config, so lint-format leaves all but zsh to
-                  the repository's own check script, which standard.yaml does
-                  not run: a job of the caller's must, or set check: true."
+                  echo "::notice title=Linted twice?::The lockfile resolves
+                  @chewygumxx/hk-config. If the repository's check script runs
+                  its lint steps, and a job runs that script, set check-lints:
+                  true to leave all but zsh to it."
 
     actions:
         needs: detect
-        if: inputs.actions && needs.detect.outputs.managed != 'true' && needs.detect.outputs.actions-scope != 'none'
+        if: inputs.actions && !inputs.check-lints && needs.detect.outputs.actions-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:
@@ -173,7 +179,7 @@ jobs:
 
     shell:
         needs: detect
-        if: inputs.shell && needs.detect.outputs.managed != 'true' && needs.detect.outputs.shell-scope != 'none'
+        if: inputs.shell && !inputs.check-lints && needs.detect.outputs.shell-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:
@@ -209,7 +215,7 @@ jobs:
 
     toml:
         needs: detect
-        if: inputs.toml && needs.detect.outputs.managed != 'true' && needs.detect.outputs.toml-scope != 'none'
+        if: inputs.toml && !inputs.check-lints && needs.detect.outputs.toml-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:
@@ -227,7 +233,7 @@ jobs:
 
     yaml:
         needs: detect
-        if: inputs.yaml && needs.detect.outputs.managed != 'true' && needs.detect.outputs.yaml-scope != 'none'
+        if: inputs.yaml && !inputs.check-lints && needs.detect.outputs.yaml-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:
@@ -245,7 +251,7 @@ jobs:
 
     editorconfig:
         needs: detect
-        if: inputs.editorconfig && needs.detect.outputs.managed != 'true' && needs.detect.outputs.editorconfig-scope != 'none'
+        if: inputs.editorconfig && !inputs.check-lints && needs.detect.outputs.editorconfig-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:
@@ -264,7 +270,7 @@ jobs:
 
     emdash:
         needs: detect
-        if: inputs.emdash && needs.detect.outputs.managed != 'true' && needs.detect.outputs.emdash-scope != 'none'
+        if: inputs.emdash && !inputs.check-lints && needs.detect.outputs.emdash-scope != 'none'
         runs-on: ubuntu-latest
 
         steps:

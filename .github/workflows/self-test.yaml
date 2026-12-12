@@ -8,12 +8,15 @@
 #
 #
 
-# Runs this repository's composite actions against itself from the working
-# tree, so a change to an action is exercised before a tag publishes it.
-# (The reusable workflows reference the actions by tag and so cannot.)
-# `commitlint.yaml` and `lint.yaml` reference no actions of their own, so
-# they are called from the working tree too: they check this repository's
-# commits and its `check` script, and exercise themselves in doing so.
+# This repository's CI, its own standard workflow. The header sync runs
+# from the working tree, then the composite actions lint this repository,
+# also from the working tree, against the commit it pushed, so a change to
+# an action is exercised before a tag publishes it. (The reusable workflows
+# reference the actions by tag and so cannot.) `commitlint.yaml`,
+# `lint.yaml` and `sync-repo-metadata.yaml` reference no actions of their
+# own, so they are called from the working tree too: they check this
+# repository's commits and its `check` script, apply its metadata, and
+# exercise themselves in doing so.
 
 name: Self Test
 
@@ -25,21 +28,55 @@ on:
     workflow_dispatch: {}
 
 permissions:
-    contents: read
+    contents: write
+    pull-requests: read
 
+# Not cancelled in progress: a newer run must not interrupt the header sync
+# part-way through its commit.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: false
 
 jobs:
-    lint:
+    # As sync-header-metadata.yaml, with the working tree's action. It does
+    # not run under act, which cannot push.
+    header-sync:
+        if: github.actor != 'nektos/act'
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        outputs:
+            sha: ${{ steps.commit.outputs.commit_hash }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.head_ref || github.ref_name }}
+                  persist-credentials: true
+
+            - name: Update tracked files
+              uses: ./actions/sync-headers
+
+            - name: Commit changes
+              id: commit
+              uses: stefanzweifel/git-auto-commit-action@v7
+              with:
+                  commit_message: "chore: Sync header metadata"
+
+    lint:
+        needs: header-sync
+        if: ${{ !cancelled() }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
 
         steps:
             # The whole history, to find the last passing commit in.
             - name: Checkout
               uses: actions/checkout@v7
               with:
+                  ref: ${{ needs.header-sync.outputs.sha }}
                   fetch-depth: 0
                   persist-credentials: false
 
@@ -96,6 +133,26 @@ jobs:
         uses: ./.github/workflows/commitlint.yaml
 
     check:
+        needs: header-sync
+        if: ${{ !cancelled() }}
         permissions:
             contents: read
         uses: ./.github/workflows/lint.yaml
+        with:
+            ref: ${{ needs.header-sync.outputs.sha }}
+
+    metadata-sync:
+        if: >-
+            github.actor != 'nektos/act' && (
+                github.event_name == 'workflow_dispatch' || (
+                    github.event_name == 'push' &&
+                    github.ref_name == github.event.repository.default_branch
+                )
+            )
+        permissions:
+            contents: read
+        uses: ./.github/workflows/sync-repo-metadata.yaml
+        with:
+            client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
+        secrets:
+            private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}

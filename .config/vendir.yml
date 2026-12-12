@@ -20,17 +20,35 @@ kind: Config
 directories:
     - path: vendor
       contents:
+          - path: checkout
+            lazy: true
+            git:
+                url: "https://github.com/actions/checkout"
+                ref: "v7"
+                depth: 1
           - path: hk
             lazy: true
             git:
                 url: "https://github.com/jdx/hk"
                 ref: "v2.14.0"
                 depth: 1
+          - path: jactionlint
+            lazy: true
+            git:
+                url: "https://github.com/jdx/jactionlint"
+                ref: "v2.7.1"
+                depth: 1
           - path: mise
             lazy: true
             git:
                 url: "https://github.com/jdx/mise"
                 ref: "v2026.11.6"
+                depth: 1
+          - path: mise-action
+            lazy: true
+            git:
+                url: "https://github.com/jdx/mise-action"
+                ref: "v5"
                 depth: 1
           - path: usage
             lazy: true

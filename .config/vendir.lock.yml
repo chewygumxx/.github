@@ -1,6 +1,13 @@
 apiVersion: vendir.k14s.io/v1alpha1
 directories:
     - contents:
+          - configDigest: f050483b1a277a246a5678718e12cdee033a6dabeed000e1c089b644cf88cc95
+            git:
+                commitTitle: prep v7.0.1 release (#2531)...
+                sha: 3d3c42e5aac5ba805825da76410c181273ba90b1
+                tags:
+                    - v7
+            path: checkout
           - configDigest: 2ded7985d244c04bac681d6a312d55a3cfbae59973199133221d598fb9c81c57
             git:
                 commitTitle: "chore: release v2.14.0 (#1857)..."
@@ -8,6 +15,13 @@ directories:
                 tags:
                     - v2.14.0
             path: hk
+          - configDigest: 66fe0694ef03c25d28a2213ffe1c6a85c862149adc4db50f22f9b51be28507bf
+            git:
+                commitTitle: "chore(main): release 2.7.1 (#372)..."
+                sha: 78d575f30adb2ba976bff105df28d1c152f2b14e
+                tags:
+                    - v2.7.1
+            path: jactionlint
           - configDigest: 323b8e74637ad71cce030582751bdbacedb2781e11e48f4348fa463d0f5d3231
             git:
                 commitTitle: "chore: release 2026.11.6 (#15487)..."
@@ -15,6 +29,13 @@ directories:
                 tags:
                     - v2026.11.6
             path: mise
+          - configDigest: 9359aa007a0ff690fe292cce0b3a4a55607f6e3be0df74076ee6a56bd73f1226
+            git:
+                commitTitle: "chore: release v5.6.0 (#772)..."
+                sha: 138657d3802327733c2c415677eb495ff96a46ca
+                tags:
+                    - v5
+            path: mise-action
           - configDigest: a1de667658f2e3d2f36ab190f9c818d08bf3fb759ce4d95b9fff2c2c3e6e8cff
             git:
                 commitTitle: "chore: release v7.4.1 (#1660)..."

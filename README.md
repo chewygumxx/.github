@@ -70,8 +70,10 @@ commit the header sync pushed, if any; `managed` is `"true"` when the lockfile
 resolves hk-config; the `actions`, `shell`, `zsh`, `toml`, `yaml` and
 `editorconfig` outputs report which kinds of file the repository tracks.
 `cancel-in-progress: false` stops a newer run cancelling the header sync
-part-way through its commit. Agents composing a workflow have the
-`composing-github-workflows` skill of `@chewygumxx/jactionlint-config`.
+part-way through its commit. A managed repository whose `standard` leaves
+`check` off is warned, as nothing in `standard` then lints it. Agents
+composing a workflow have the `composing-github-workflows` skill of
+`@chewygumxx/jactionlint-config`.
 
 ## Reusable workflows
 
@@ -135,7 +137,8 @@ and `editorconfig-checker-config`, which leaves indent size to the formatters.
 `lint-emdash` runs hk-config's `cgxx-lint-emdash`, and `sync-headers` the
 `sync-header-metadata` npm package. A repository that declares one of these
 packages, in `package.json` directly or through a collection such as
-`@chewygumxx/validate-config` that its `bun.lock` resolves, is checked by its
+`@chewygumxx/validate-config` that its `bun.lock` or `package-lock.json`
+resolves, is checked by its
 own version, fetched from the npm registry and checked against the lock's
 integrity hash, as its configuration may extend it from `node_modules`, which
 these jobs do not install.
@@ -245,20 +248,30 @@ under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
 
 Run `mise install` to set the repository up, then `mise tasks` to see what it
 can do. `mise run check --all` runs what CI's `check` job runs, and
-`mise run act` runs the `self-test` workflow, which exercises the actions on
-this repository. [AGENTS.md](./AGENTS.md) maps each concern to the tool that
+`mise run act` runs the `self-test` workflow. `mise run test` runs the tests of
+the actions' scripts, under `test/`; `self-test` also runs every lint action on
+three fixture repositories that `test/fixture.sh` makes: one without
+`package.json`, one declaring only the collections, and one with a fault for
+each lint to find. [AGENTS.md](./AGENTS.md) maps each concern to the tool that
 owns it, and `.config/mise/` is where each is configured; the configuration
 comes from the collections of
 [`chewygumxx/shared-config`](https://github.com/chewygumxx/shared-config).
 
 ## Versioning
 
-Callers pin a major tag such as `@v1`. Compatible changes move the tag forward,
-so every caller picks them up on its next run; breaking changes get a new major
-tag, and callers opt in by editing the reference.
+Callers pin a major tag such as `@v1`. Each release is also tagged `vX.Y.Z`,
+with its notes on GitHub, so a caller can see what changed or pin one exactly.
+Compatible changes move the major tag forward, so every caller picks them up on
+its next run; breaking changes get a new major tag, and callers opt in by
+editing the reference.
+
+Release Please proposes each release from the Conventional Commits since the
+last. Once its pull request merges and `self-test` passes on `main`, the
+`release` job tags the release and moves the major tag to it. It acts as the
+Release Please App, and is skipped until the `RELEASE_APP_CLIENT_ID` variable
+and `RELEASE_APP_PRIVATE_KEY` secret are set.
 
 The workflows reference the actions and each other at `@v1` as well, so one tag
-always names a consistent set. A change to an action is exercised by the
-`self-test` workflow before the tag moves.
+always names a consistent set.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

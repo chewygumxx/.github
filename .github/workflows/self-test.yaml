@@ -231,6 +231,58 @@ jobs:
         with:
             ref: ${{ needs.header-sync.outputs.sha }}
 
+    # On a push to main that passes, Release Please proposes the next
+    # version from the Conventional Commits since the last, or, once its pull
+    # request merges, tags and releases it as vX.Y.Z; the major tag callers
+    # pin then moves to it. It acts as the Release Please App, whose pull
+    # request, unlike one of GITHUB_TOKEN, runs CI, and is skipped until the
+    # RELEASE_APP_CLIENT_ID variable and RELEASE_APP_PRIVATE_KEY secret are
+    # set.
+    release:
+        needs: [header-sync, lint, fixtures, commitlint, check]
+        if: >-
+            vars.RELEASE_APP_CLIENT_ID != '' &&
+            github.event_name == 'push' &&
+            github.ref_name == github.event.repository.default_branch
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: write
+
+        steps:
+            - name: Mint App Token
+              id: app
+              uses: actions/create-github-app-token@v3
+              with:
+                  client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+            - name: Release Please
+              id: release
+              uses: googleapis/release-please-action@v5
+              with:
+                  token: ${{ steps.app.outputs.token }}
+                  config-file: .config/release-please.json
+                  manifest-file: .config/release-please-manifest.json
+
+            - name: Checkout
+              if: steps.release.outputs.release_created == 'true'
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  persist-credentials: true
+
+            - name: Move the Major Tag
+              if: steps.release.outputs.release_created == 'true'
+              env:
+                  TAG: ${{ steps.release.outputs.tag_name }}
+                  MAJOR: ${{ steps.release.outputs.major }}
+              run: |
+                  git fetch --force --tags origin
+                  git tag --force "v$MAJOR" "$TAG^{commit}"
+                  git push --force origin "refs/tags/v$MAJOR"
+                  echo "::notice::v$MAJOR now names $TAG"
+
     metadata-sync:
         if: >-
             github.actor != 'nektos/act' && (

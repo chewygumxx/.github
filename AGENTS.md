@@ -69,6 +69,17 @@ further context, include such within the commit message body.
 Commit messages are Conventional Commits, checked by commitlint against
 `.commitlintrc.mts`, which lists the scopes this repository allows. Keep
 the header within 50 characters and body lines within 72.
+`mise run commit:rules` prints every rule a message must meet, and
+`mise run commit` composes one interactively.
+
+commitlint checks each message twice: the commit-msg hook as it is
+written, and the `commitlint` job of `self-test` once it is pushed. The
+job runs the reusable `commitlint.yaml` with this repository's own
+configuration: over the pull request's commits from its base, over a
+push's commits since the previous tip, and over the tip alone for a new
+branch or `workflow_dispatch`. A pushed message that fails cannot be
+fixed without rewriting published history, so let the hook reject it
+first.
 
 ## Hooks and CI
 
@@ -78,9 +89,11 @@ the whole project, and the tests, are left to CI, so run
 `mise run check --all` before pushing a change that may affect them. Fix
 what a hook reports; never skip it.
 
-The `self-test` workflow runs the composite actions from the working tree
-against this repository, then the reusable `commitlint` and `lint`
-workflows. `mise run act` runs it locally in Docker.
+The `self-test` workflow is this repository's CI. It runs the composite
+actions from the working tree against this repository, the reusable
+`commitlint.yaml` over the new commits, and the reusable `lint.yaml`,
+which runs `mise run check --all`. `mise run act` runs it locally in
+Docker.
 
 ## Versioning
 

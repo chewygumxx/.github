@@ -13,8 +13,9 @@
 # the last commit known to pass, and then checks only the changed files,
 # unless a file configuring its linter changed (see actions/lib/base.sh and
 # actions/lib/scope.sh). workflow_dispatch checks everything. A job skipped
-# by its condition still satisfies a required status check. Tools are pinned
-# in this repository's `actions/mise.toml`, independent of the caller's.
+# by its condition still satisfies a required status check. The tools and
+# their configuration are chewygumxx/shared-config's, as `actions/package.json`
+# pins them, independent of the caller's unless it declares them itself.
 #
 # Linters a repository pins itself (Biome, remark, commitlint via npm) are
 # left to that repository's own checks, so CI and local hooks agree. YAML is

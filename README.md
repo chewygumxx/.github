@@ -23,11 +23,13 @@ Shared GitHub configuration for `chewygumxx` repositories.
 ## Standard workflow
 
 Most repositories need only `standard.yaml`. It lints commit messages, syncs
-file headers, then runs the generic lint and format checks against the synced
-commit, and applies `.repo-metadata.jsonc` on every push to the default branch
-or `workflow_dispatch`, refusing a file whose `slug` names another
-repository. Each part has a boolean input to switch it off, such as
-`metadata-sync: false` for a repository without the metadata App.
+file headers, then runs the generic lint and format checks and, with
+`check: true`, the repository's own `check` script against the synced commit,
+and applies `.repo-metadata.jsonc` on every push to the default branch or
+`workflow_dispatch`, refusing a file whose `slug` names another repository.
+Each part has a boolean input to switch it off, such as `metadata-sync: false`
+for a repository without the metadata App. The house configuration of every
+check is [chewygumxx/shared-config](https://github.com/chewygumxx/shared-config)'s.
 
 ```yaml
 name: CI
@@ -51,25 +53,25 @@ jobs:
   standard:
     uses: chewygumxx/.github/.github/workflows/standard.yaml@v1
     with:
+      check: true
       metadata-client-id: ${{ vars.METADATA_APP_CLIENT_ID }}
     secrets:
       metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
-
-  check:
-    needs: standard
-    if: ${{ !cancelled() }}
-    permissions:
-      contents: read
-    uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
-    with:
-      ref: ${{ needs.standard.outputs.sha }}
 ```
 
-Repository-specific jobs such as `check` follow with `needs: standard`. The
-`sha` output is the commit the header sync pushed, if any; the `actions`,
-`shell`, `zsh`, `toml`, `yaml` and `editorconfig` outputs report which kinds of
-file the repository tracks. `cancel-in-progress: false` stops a newer run
-cancelling the header sync part-way through its commit.
+`check: true` needs a `check` package script, as a repository built by
+`bun create @chewygumxx/repo` has; leave it off in a repository without
+`package.json`. A repository whose lockfile resolves `@chewygumxx/hk-config`,
+as such a one does, runs every generic lint in its own `check`, with the same
+shared configuration, so `lint-format` runs only the zsh lint for it.
+
+Repository-specific jobs follow with `needs: standard`. The `sha` output is the
+commit the header sync pushed, if any; `managed` is `"true"` when the lockfile
+resolves hk-config; the `actions`, `shell`, `zsh`, `toml`, `yaml` and
+`editorconfig` outputs report which kinds of file the repository tracks.
+`cancel-in-progress: false` stops a newer run cancelling the header sync
+part-way through its commit. Agents composing a workflow have the
+`composing-github-workflows` skill of `@chewygumxx/jactionlint-config`.
 
 ## Reusable workflows
 
@@ -77,11 +79,11 @@ Triggers, `permissions` and `concurrency` belong to the caller.
 
 | Workflow                    | Runs                                                                                             | Caller needs                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| `standard.yaml`             | all of the below except `lint.yaml`                                                              | the union of the below                  |
+| `standard.yaml`             | all of the below, `lint.yaml` only with `check: true`                                            | the union of the below                  |
 | `commitlint.yaml`           | commitlint over the pushed or pull request commit range                                          | `contents: read`, `pull-requests: read` |
-| `sync-header-metadata.yaml` | rewrites file headers and commits them; outputs `sha`                                            | `contents: write`                       |
+| `sync-header-metadata.yaml` | `actions/sync-headers`, then commits the result; outputs `sha`                                   | `contents: write`                       |
 | `sync-repo-metadata.yaml`   | applies `.repo-metadata.jsonc` to repository settings                                            | input `client-id`, secret `private-key` |
-| `lint-format.yaml`          | the composite actions below, one job per kind of file                                            | `contents: read`                        |
+| `lint-format.yaml`          | the lint actions below, one job per kind of file; only zsh when `managed`                        | `contents: read`                        |
 | `lint.yaml`                 | the repository's `bun run <script>` or `npm run <script>`, as its lockfile says, default `check` | `contents: read`                        |
 
 `commitlint.yaml` and `lint.yaml` run the calling repository's own
@@ -109,6 +111,7 @@ job can combine them with its own steps.
 | `actions/lint-yaml`         | YAML formatting with prettier, and lint with yamllint                 |
 | `actions/lint-editorconfig` | files against `.editorconfig`, except indent size                     |
 | `actions/lint-emdash`       | tracked text files for em dashes (U+2014)                             |
+| `actions/sync-headers`      | rewrites, or verifies, file headers with `sync-header-metadata`       |
 
 ```yaml
 steps:
@@ -116,9 +119,26 @@ steps:
   - uses: chewygumxx/.github/actions/lint-shell@v1
 ```
 
-The linters are pinned in `actions/mise.toml` and installed from there, not from
-the caller's `mise.toml`, so every repository lints with the same versions.
-Dependabot cannot update these pins; bump them by hand or with `mise upgrade`.
+Each action takes its configuration and tools from chewygumxx/shared-config,
+never a copy. `actions/package.json` pins the shared packages, which the
+action installs with Bun beside itself; the linters come from mise at the
+versions `@chewygumxx/hk-config`'s `tools.toml` pins, and shuck, which hk-config
+has no step for, from `actions/mise.toml`. Neither reads the caller's
+`mise.toml`, so every repository lints with the same versions. Dependabot
+updates the packages.
+
+A repository's own configuration of a linter takes precedence, as locally.
+Without one, each action takes the shared package hk-config's step would:
+`jactionlint-config`, `shellcheck-config` (for scripts, and the `run:`
+scripts of workflows), `tombi-config`, `prettier-config`, `yamllint-config`
+and `editorconfig-checker-config`, which leaves indent size to the formatters.
+`lint-emdash` runs hk-config's `cgxx-lint-emdash`, and `sync-headers` the
+`sync-header-metadata` npm package. A repository that declares one of these
+packages, in `package.json` directly or through a collection such as
+`@chewygumxx/validate-config` that its `bun.lock` resolves, is checked by its
+own version, fetched from the npm registry and checked against the lock's
+integrity hash, as its configuration may extend it from `node_modules`, which
+these jobs do not install.
 
 Files are sorted into shell families by extension, zsh startup file name,
 shebang, then a vim modeline such as `filetype=zsh`, which catches autoloaded
@@ -132,42 +152,18 @@ no extension and no shebang, such as an autoloaded function, so the detected zsh
 scripts are passed to it as well. Without a configuration, shuck sees only the
 detected zsh scripts, forced to the zsh dialect.
 
-A repository needs no tombi configuration of its own. `lint-toml` points
-`XDG_CONFIG_HOME` at `actions/config`, so tombi takes the house style in
-`actions/config/tombi/config.toml`, copied from `chewygumxx/nvim-config`, as its
-user-level configuration. A `.tombi.toml`, `tombi.toml`, `.config/tombi.toml` or
-`[tool.tombi]` in the repository still takes precedence. Copy the house style to
-`~/.config/tombi/config.toml` to have the editor and a local `tombi` agree. Both
-tombi commands run `--offline`, so schemas come only from tombi's cache.
+`lint-toml` gives tombi the shared style as its user-level configuration,
+through `XDG_CONFIG_HOME`, so a `.tombi.toml`, `tombi.toml`, `.config/tombi.toml`
+or `[tool.tombi]` in the repository still takes precedence. Both tombi commands
+run `--offline`, so schemas come only from tombi's cache.
 
-Biome does not read YAML, so `lint-yaml` checks it with prettier and yamllint,
-as `chewygumxx/nvim-config` does. Neither needs configuring either: prettier's
-defaults take indentation from `.editorconfig`, and yamllint is given the house
-style in `actions/config/yamllint.yaml` through `YAMLLINT_CONFIG_FILE`, which it
-reads only when the repository has no `.yamllint` of its own. A repository's own
-prettier configuration applies as usual.
-
-A repository's configuration may come from a shared package in
-`node_modules/@chewygumxx`, which these jobs do not install. When the
-repository declares one in `package.json`, directly or through a collection
-such as `@chewygumxx/validate-config` that its `bun.lock` resolves, and has not
-installed it, the action that needs it fetches it from the npm registry while
-its linter runs: the version `bun.lock` resolves, checked against the lock's
-integrity hash, or the latest without a lock. `lint-yaml` supplies
-`prettier-config` and `yamllint-config`, and `lint-toml` supplies
-`tombi-config` for a tombi configuration that extends it. `lint-shell` passes
-`shellcheck-config` to shellcheck with `--rcfile`, and `lint-actions` passes
-`jactionlint-config` to jactionlint with `--config-file`, as hk-config's steps
-do, unless the repository has a `.shellcheckrc` or `.github/jactionlint.yaml` of
-its own. Without either
-jactionlint configuration, `lint-actions` runs the `correctness` profile,
-actionlint's checks, which a `.github/actionlint.yaml` may still configure.
-jactionlint gives shellcheck the repository's own `.shellcheckrc` for `run:`
-scripts, and no rc file without one.
-
-editorconfig-checker skips indent size by default: YAML sequences, Markdown list
-continuations and verbatim licence text all break it, and formatters already
-own indentation. Pass `editorconfig-args` to change that.
+Biome does not read YAML, so `lint-yaml` checks it with prettier and yamllint.
+yamllint is given the shared style through `YAMLLINT_CONFIG_FILE`, which it
+reads only when the repository has no `.yamllint` of its own. prettier reads
+`.config/prettierrc.json`, where hk-config's step looks, a configuration it
+finds itself, or else the shared one; it takes indentation from
+`.editorconfig` either way. Pass `editorconfig-args` to give
+editorconfig-checker further flags.
 
 ## Linting only what changed
 
@@ -178,7 +174,7 @@ successful push run on its branch: once a lint fails, its files stay in scope
 on every later push, whether or not that push touches them, until a run
 passes. A lint is skipped when nothing of its kind changed, and otherwise
 given only the changed files, except that a change to a file configuring it,
-such as `.editorconfig`, `.yamllint.yaml` or `package.json`, checks every file.
+such as `.editorconfig`, `.yamllint.yaml` or `bun.lock`, checks every file.
 `actions/lib/scope.sh` lists those files for each lint, and jactionlint checks
 every workflow and action whenever any workflow or action changes.
 
@@ -188,8 +184,9 @@ caller's token cannot list its workflow runs, or the commit is gone after a
 force push. A public repository's default token can list them; a private one's
 needs `actions: read` granted by the caller.
 
-The linters and the house style are pinned by this repository's tag, not by
-anything in the caller, so moving `v1` re-checks nothing by itself. Run a
+The linters and the shared configuration are pinned by this repository's tag,
+unless the caller declares the configuration itself, so moving `v1` re-checks
+nothing by itself. Run a
 caller's workflow by `workflow_dispatch` to check everything against the new
 tag.
 

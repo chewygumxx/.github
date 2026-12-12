@@ -50,11 +50,7 @@ jobs:
                   persist-credentials: true
 
             - name: Update tracked files
-              uses: chewygumxx/sync-header-metadata@v2
-              with:
-                  mode: update
-                  verbose: "false"
-                  annotation: "false"
+              uses: chewygumxx/.github/actions/sync-headers@v1
 
             - name: Commit changes
               id: commit

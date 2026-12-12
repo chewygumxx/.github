@@ -11,7 +11,10 @@
 name: Lint EditorConfig
 description: >-
     Checks tracked files against `.editorconfig`: charset, line endings,
-    trailing whitespace, final newlines and indent style.
+    trailing whitespace, final newlines and indent style. Configure it with
+    `.editorconfig-checker.json`; without one, it takes
+    `@chewygumxx/editorconfig-checker-config`, which leaves indent size to
+    the formatters.
 
 inputs:
     base:
@@ -23,10 +26,8 @@ inputs:
         default: ""
     args:
         description: >-
-            Arguments for editorconfig-checker. Indent size is off by default:
-            YAML sequences, Markdown list continuations and verbatim licence
-            text legitimately break it, and formatters own indentation anyway.
-        default: -disable-indent-size
+            Further arguments for editorconfig-checker, split on whitespace
+        default: ""
 
 runs:
     using: composite
@@ -53,7 +54,7 @@ runs:
         - name: Install editorconfig-checker
           if: steps.scope.outputs.scope != 'none'
           shell: bash
-          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" aqua:editorconfig-checker/editorconfig-checker'
+          run: '"$GITHUB_ACTION_PATH/../lib/setup-tools.sh" editorconfig-checker'
 
         - name: Lint
           if: steps.scope.outputs.scope != 'none'
@@ -61,12 +62,4 @@ runs:
           env:
               LINT_BASE: ${{ steps.scope.outputs.base }}
               ARGS: ${{ inputs.args }}
-          # ARGS is split on whitespace deliberately, to allow several flags.
-          # Named files are excluded by the same defaults as the walk.
-          run: |
-              read -ra args <<<"$ARGS"
-              if [[ -n $LINT_BASE ]]; then
-                  "$GITHUB_ACTION_PATH/../lib/tracked.sh" | xargs -0 -r editorconfig-checker "${args[@]}" --
-              else
-                  editorconfig-checker "${args[@]}"
-              fi
+          run: '"$GITHUB_ACTION_PATH/../lib/editorconfig.sh"'

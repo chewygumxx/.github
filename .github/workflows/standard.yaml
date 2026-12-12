@@ -85,9 +85,9 @@ on:
                 type: string
                 default: .repo-metadata.jsonc
             editorconfig-args:
-                description: Arguments for editorconfig-checker
+                description: Further arguments for editorconfig-checker
                 type: string
-                default: -disable-indent-size
+                default: ""
         secrets:
             metadata-private-key:
                 description: Private key of the metadata GitHub App

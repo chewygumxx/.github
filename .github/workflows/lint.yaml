@@ -74,17 +74,17 @@ jobs:
             - name: Detect Package Manager
               id: pm
               run: |
-                  if [ -f bun.lock ] && [ -f package-lock.json ]; then
+                  if [[ -f bun.lock && -f package-lock.json ]]; then
                       echo "::error::bun.lock and package-lock.json both exist: delete the one this repository no longer uses"
                       exit 1
-                  elif [ -f bun.lock ]; then
+                  elif [[ -f bun.lock ]]; then
                       {
                           echo "name=bun"
                           echo "runtime=bun"
                           echo "lockfile=bun.lock"
                           echo "cache=~/.bun/install/cache"
                       } >> "$GITHUB_OUTPUT"
-                  elif [ -f package-lock.json ]; then
+                  elif [[ -f package-lock.json ]]; then
                       {
                           echo "name=npm"
                           echo "runtime=node"
@@ -110,6 +110,10 @@ jobs:
                   case "$PM" in
                   bun) bun install --frozen-lockfile ;;
                   npm) npm ci ;;
+                  *)
+                      echo "::error::Unknown package manager: $PM"
+                      exit 1
+                      ;;
                   esac
 
             - name: Run Script

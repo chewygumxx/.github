@@ -33,7 +33,7 @@ runs:
           run: |
               scope=$("$GITHUB_ACTION_PATH/../lib/scope.sh" toml)
               echo "scope=$scope" >> "$GITHUB_OUTPUT"
-              [ "$scope" != changed ] || echo "base=$LINT_BASE" >> "$GITHUB_OUTPUT"
+              [[ $scope != changed ]] || echo "base=$LINT_BASE" >> "$GITHUB_OUTPUT"
 
         - name: Setup mise
           if: steps.scope.outputs.scope != 'none'

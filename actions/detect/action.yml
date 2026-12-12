@@ -98,25 +98,37 @@ runs:
               lib=$GITHUB_ACTION_PATH/../lib
               # Reads all of its input: grep -q would stop at the first
               # match and fail the producer with SIGPIPE under pipefail.
-              any() { [ "$(grep -cz .)" -gt 0 ] && echo true || echo false; }
+              any() {
+                  local count
+                  count=$(grep -cz .) || true
+                  ((count)) && echo true || echo false
+              }
               shuck=$(git ls-files -z -- .shuck.toml shuck.toml | any)
               sh=$("$lib/filetype.sh" sh | any)
               zsh=$("$lib/filetype.sh" zsh | any)
               actions=$("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml' | any)
-              shell=$([ "$sh" = true ] && [ "$shuck" = false ] && echo true || echo false)
-              zsh=$([ "$zsh" = true ] || [ "$shuck" = true ] && echo true || echo false)
+              shell=false
+              [[ $sh == true && $shuck == false ]] && shell=true
+              [[ $shuck == true ]] && zsh=true
               toml=$("$lib/tracked.sh" '*.toml' | any)
               yaml=$("$lib/tracked.sh" '*.yaml' '*.yml' | any)
               editorconfig=$("$lib/tracked.sh" .editorconfig | any)
               base=$("$lib/base.sh")
               # KIND PRESENT
               scope() {
-                  if [ "$2" = true ]; then
+                  if [[ $2 == true ]]; then
                       LINT_BASE=$base "$lib/scope.sh" "$1"
                   else
                       echo none
                   fi
               }
+              actions_scope=$(scope actions "$actions")
+              shell_scope=$(scope shell "$shell")
+              zsh_scope=$(scope zsh "$zsh")
+              toml_scope=$(scope toml "$toml")
+              yaml_scope=$(scope yaml "$yaml")
+              editorconfig_scope=$(scope editorconfig "$editorconfig")
+              emdash_scope=$(scope emdash true)
               {
                   echo "actions=$actions"
                   echo "shell=$shell"
@@ -125,11 +137,11 @@ runs:
                   echo "yaml=$yaml"
                   echo "editorconfig=$editorconfig"
                   echo "base=$base"
-                  echo "actions-scope=$(scope actions "$actions")"
-                  echo "shell-scope=$(scope shell "$shell")"
-                  echo "zsh-scope=$(scope zsh "$zsh")"
-                  echo "toml-scope=$(scope toml "$toml")"
-                  echo "yaml-scope=$(scope yaml "$yaml")"
-                  echo "editorconfig-scope=$(scope editorconfig "$editorconfig")"
-                  echo "emdash-scope=$(scope emdash true)"
+                  echo "actions-scope=$actions_scope"
+                  echo "shell-scope=$shell_scope"
+                  echo "zsh-scope=$zsh_scope"
+                  echo "toml-scope=$toml_scope"
+                  echo "yaml-scope=$yaml_scope"
+                  echo "editorconfig-scope=$editorconfig_scope"
+                  echo "emdash-scope=$emdash_scope"
               } | tee -a "$GITHUB_OUTPUT"

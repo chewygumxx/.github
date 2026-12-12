@@ -35,14 +35,15 @@ runs:
           env:
               LINT_BASE: ${{ inputs.base }}
           run: |
-              if [ -n "$(git ls-files -- .shuck.toml shuck.toml)" ]; then
+              shuck=$(git ls-files -- .shuck.toml shuck.toml)
+              if [[ -n $shuck ]]; then
                   echo "::notice::shuck is configured; it lints this repository's shell scripts."
                   echo "scope=none" >> "$GITHUB_OUTPUT"
                   exit 0
               fi
               scope=$("$GITHUB_ACTION_PATH/../lib/scope.sh" shell)
               echo "scope=$scope" >> "$GITHUB_OUTPUT"
-              [ "$scope" != changed ] || echo "base=$LINT_BASE" >> "$GITHUB_OUTPUT"
+              [[ $scope != changed ]] || echo "base=$LINT_BASE" >> "$GITHUB_OUTPUT"
 
         - name: Setup mise
           if: steps.scope.outputs.scope != 'none'

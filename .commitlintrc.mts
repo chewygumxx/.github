@@ -10,14 +10,16 @@
 
 import { defineConfig } from "@chewygumxx/commitlint-config";
 
-// Types, limits and the prompt are shared; only the scopes are this
-// repository's own.
-export default defineConfig({
+// The types, the limits and the commit prompt are shared; only the scopes
+// are this repository's own.
+const config = defineConfig({
     scopes: [
         {
-            name: "claude",
-            fullName: "Claude",
-            description: "Claude Code assets ie. hooks, skills, agents, etc.",
+            name: "agent",
+            fullName: "Agentic",
+            description: "Agent assets eg. instructions, skills, mcp",
         },
     ],
 });
+
+export default config;

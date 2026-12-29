@@ -75,13 +75,15 @@ jobs:
                   key: ${{ steps.pm.outputs.name }}-${{ runner.os }}-${{ hashFiles(steps.pm.outputs.lockfile) }}
                   restore-keys: ${{ steps.pm.outputs.name }}-${{ runner.os }}-
 
+            # commitlint needs the packages alone. Their scripts run mise
+            # tasks, which first install every tool mise pins, unused here.
             - name: Install
               env:
                   PM: ${{ steps.pm.outputs.name }}
               run: |
                   case "$PM" in
-                  bun) bun install --frozen-lockfile ;;
-                  npm) npm ci ;;
+                  bun) bun install --frozen-lockfile --ignore-scripts ;;
+                  npm) npm ci --ignore-scripts ;;
                   *)
                       echo "::error::Unknown package manager: $PM"
                       exit 1

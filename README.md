@@ -106,6 +106,8 @@ for a script that needs tools mise does not provide.
 tools the configuration packages pin through `.config/mise/conf.d/`, and saves
 mise's cache at the end of the job under a key that includes the lockfile, so
 a later run restores those tools rather than downloading them again.
+`commitlint.yaml` installs the packages without running their scripts, so it
+installs none of the tools.
 
 ## Composite actions
 

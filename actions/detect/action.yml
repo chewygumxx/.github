@@ -36,14 +36,14 @@ outputs:
         value: ${{ steps.detect.outputs.managed }}
     managed-version:
         description: >-
-            The version of `@chewygumxx/hk-config` the lockfile resolves;
-            empty when it resolves none
+            The versions of `@chewygumxx/hk-config` the lockfile resolves,
+            comma-separated; empty when it resolves none
         value: ${{ steps.detect.outputs.managed-version }}
     managed-zsh:
         description: >-
-            "true" when that version has the zsh step (0.9.0 and later),
-            so a `check` running hk-config's steps checks Zsh as lint-zsh
-            does
+            "true" when it resolves one version alone, with the zsh step
+            (0.9.0 and later), so a `check` running hk-config's steps checks
+            Zsh as lint-zsh does
         value: ${{ steps.detect.outputs.managed-zsh }}
     actions:
         description: >-

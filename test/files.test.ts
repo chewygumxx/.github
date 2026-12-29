@@ -272,6 +272,35 @@ describe("managed-zsh.sh", () => {
         ).toBe("0.3.0\nfalse\n");
     });
 
+    it("is false, whatever the order, when the lockfile resolves more than one", () => {
+        const two = (first: [string, string], second: [string, string]) =>
+            JSON.stringify({
+                packages: {
+                    [first[0]]: { version: first[1] },
+                    [second[0]]: { version: second[1] },
+                },
+            });
+        const root: [string, string] = [
+            "node_modules/@chewygumxx/hk-config",
+            "0.8.0",
+        ];
+        const nested: [string, string] = [
+            "node_modules/@chewygumxx/validate-config/node_modules/@chewygumxx/hk-config",
+            "0.9.4",
+        ];
+        for (const lock of [two(root, nested), two(nested, root)])
+            expect(probe({ "package-lock.json": lock })).toBe(
+                "0.8.0,0.9.4\nfalse\n",
+            );
+        const bun = (a: string, b: string) =>
+            `{\n  "packages": {\n    "@chewygumxx/hk-config": ["@chewygumxx/hk-config@${a}", "", {}, "sha512-x"],\n    "@chewygumxx/validate-config/@chewygumxx/hk-config": ["@chewygumxx/hk-config@${b}", "", {}, "sha512-y"],\n  },\n}\n`;
+        for (const lock of [bun("0.8.0", "0.9.4"), bun("0.9.4", "0.8.0")])
+            expect(probe({ "bun.lock": lock })).toBe("0.8.0,0.9.4\nfalse\n");
+        expect(probe({ "bun.lock": bun("0.9.4", "0.9.4") })).toBe(
+            "0.9.4\ntrue\n",
+        );
+    });
+
     it("resolves nothing without hk-config", () => {
         expect(probe({})).toBe("\nfalse\n");
         expect(

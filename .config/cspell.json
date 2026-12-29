@@ -2,6 +2,7 @@
     "import": ["@chewygumxx/cspell-config"],
     "words": [
         "catthehacker",
+        "compdef",
         "dgst",
         "ecrc",
         "errexit",

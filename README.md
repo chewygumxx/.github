@@ -64,7 +64,9 @@ jobs:
 `bun create @chewygumxx/repo` has; leave it off in a repository without
 `package.json`. `check-lints: true` says the repository's `check` runs
 `@chewygumxx/hk-config`'s lint steps, as such a one's does, with the same shared
-configuration, so `lint-format` runs only the zsh lint for it. It is the
+configuration, so `lint-format` runs none of its lints. Only when the
+hk-config the lockfile resolves predates the zsh step, 0.9.0, does the zsh
+lint still run, with a notice to bump it. It is the
 caller's to say, whether `standard` or a job of its own runs `check`: a
 lockfile resolving hk-config does not prove it, as a repository may take a
 subset of the steps.

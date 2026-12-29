@@ -23,10 +23,11 @@
 #
 # A repository whose `check` script runs hk-config's lint steps, as one made
 # by create-repo does, says so with `check-lints: true`: it runs these same
-# linters with the same shared configuration, so only shuck, for which
-# hk-config has no step, runs here. A lockfile resolving hk-config (the
-# `managed` output) is not proof of that, as a repository may take a subset
-# of its steps.
+# linters with the same shared configuration, so none runs here. Only when
+# the hk-config its lockfile resolves predates the zsh step (0.9.0) does
+# shuck still run here, with a notice to bump it. A lockfile resolving
+# hk-config (the `managed` output) is not proof of `check-lints`, as a
+# repository may take a subset of its steps.
 #
 #   jobs:
 #       lint-format:
@@ -77,8 +78,8 @@ on:
             check-lints:
                 description: >-
                     The repository's `check` script, which a job of the
-                    caller's runs, runs hk-config's lint steps: leave all but
-                    zsh to it
+                    caller's runs, runs hk-config's lint steps: leave them all
+                    to it, zsh included once hk-config has its step (0.9.0)
                 type: boolean
                 default: false
             editorconfig-args:
@@ -121,6 +122,7 @@ jobs:
 
         outputs:
             managed: ${{ steps.detect.outputs.managed }}
+            managed-zsh: ${{ steps.detect.outputs.managed-zsh }}
             actions: ${{ steps.detect.outputs.actions }}
             shell: ${{ steps.detect.outputs.shell }}
             zsh: ${{ steps.detect.outputs.zsh }}
@@ -153,7 +155,17 @@ jobs:
                   echo "::notice title=Linted twice?::The lockfile resolves
                   @chewygumxx/hk-config. If the repository's check script runs
                   its lint steps, and a job runs that script, set check-lints:
-                  true to leave all but zsh to it."
+                  true to leave them to it."
+
+            - name: Note Zsh Left Here
+              if: inputs.check-lints && steps.detect.outputs.managed-zsh != 'true' && steps.detect.outputs.zsh-scope != 'none'
+              env:
+                  VERSION: ${{ steps.detect.outputs.managed-version }}
+              run: >-
+                  echo "::notice title=Zsh still checked here::hk-config
+                  ${VERSION:-(none)} has no zsh step, so shuck runs here
+                  despite check-lints. Bump it to 0.9.0 or later to leave Zsh
+                  to the check script too."
 
     actions:
         needs: detect
@@ -195,7 +207,9 @@ jobs:
 
     zsh:
         needs: detect
-        if: inputs.zsh && needs.detect.outputs.zsh-scope != 'none'
+        if: >-
+            inputs.zsh && needs.detect.outputs.zsh-scope != 'none' &&
+            !(inputs.check-lints && needs.detect.outputs.managed-zsh == 'true')
         runs-on: ubuntu-latest
 
         steps:

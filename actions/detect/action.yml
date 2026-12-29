@@ -32,8 +32,19 @@ outputs:
         description: >-
             "true" when the repository's lockfile resolves
             `@chewygumxx/hk-config`: its own `check` then runs every linter
-            here but shuck, with the same shared configuration
+            here, shuck from 0.9.0, with the same shared configuration
         value: ${{ steps.detect.outputs.managed }}
+    managed-version:
+        description: >-
+            The version of `@chewygumxx/hk-config` the lockfile resolves;
+            empty when it resolves none
+        value: ${{ steps.detect.outputs.managed-version }}
+    managed-zsh:
+        description: >-
+            "true" when that version has the zsh step (0.9.0 and later),
+            so a `check` running hk-config's steps checks Zsh as lint-zsh
+            does
+        value: ${{ steps.detect.outputs.managed-zsh }}
     actions:
         description: >-
             "true" when workflows, composite actions or Dependabot's
@@ -116,6 +127,9 @@ runs:
               yaml=$("$lib/tracked.sh" '*.yaml' '*.yml' | any)
               editorconfig=$("$lib/tracked.sh" .editorconfig | any)
               managed=$("$lib/managed.sh")
+              zsh_probe=$("$lib/managed-zsh.sh")
+              managed_version=${zsh_probe%%$'\n'*}
+              managed_zsh=${zsh_probe##*$'\n'}
               base=''
               # KIND PRESENT
               scope() {
@@ -134,6 +148,8 @@ runs:
               emdash_scope=$(scope emdash true)
               {
                   echo "managed=$managed"
+                  echo "managed-version=$managed_version"
+                  echo "managed-zsh=$managed_zsh"
                   echo "actions=$actions"
                   echo "shell=$shell"
                   echo "zsh=$zsh"

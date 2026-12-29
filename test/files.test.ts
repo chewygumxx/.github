@@ -230,3 +230,52 @@ describe("managed.sh", () => {
         ).toBe("false");
     });
 });
+
+describe("managed-zsh.sh", () => {
+    const probe = (files: Record<string, string>) =>
+        run(repo(files).root, join(lib, "managed-zsh.sh")).stdout;
+    const bunLock = (version: string, key = "@chewygumxx/hk-config") =>
+        `{\n  "packages": {\n    "${key}": ["@chewygumxx/hk-config@${version}", "", {}, "sha512-x"],\n  },\n}\n`;
+    const packageLock = (
+        version: string,
+        key = "node_modules/@chewygumxx/hk-config",
+    ) => JSON.stringify({ packages: { [key]: { version } } });
+
+    it("has the zsh step from hk-config 0.9.0, as bun.lock resolves it", () => {
+        expect(probe({ "bun.lock": bunLock("0.9.0") })).toBe("0.9.0\ntrue\n");
+        expect(probe({ "bun.lock": bunLock("0.10.1") })).toBe("0.10.1\ntrue\n");
+        expect(
+            probe({
+                "bun.lock": bunLock(
+                    "1.0.0",
+                    "@chewygumxx/validate-config/@chewygumxx/hk-config",
+                ),
+            }),
+        ).toBe("1.0.0\ntrue\n");
+        expect(probe({ "bun.lock": bunLock("0.8.0") })).toBe("0.8.0\nfalse\n");
+        expect(probe({ "bun.lock": bunLock("0.9.0-rc.1") })).toBe(
+            "0.9.0-rc.1\ntrue\n",
+        );
+    });
+
+    it("reads package-lock.json, nested installs included", () => {
+        expect(probe({ "package-lock.json": packageLock("0.9.2") })).toBe(
+            "0.9.2\ntrue\n",
+        );
+        expect(
+            probe({
+                "package-lock.json": packageLock(
+                    "0.3.0",
+                    "node_modules/@chewygumxx/validate-config/node_modules/@chewygumxx/hk-config",
+                ),
+            }),
+        ).toBe("0.3.0\nfalse\n");
+    });
+
+    it("resolves nothing without hk-config", () => {
+        expect(probe({})).toBe("\nfalse\n");
+        expect(
+            probe({ "bun.lock": '{ "packages": { "other": ["other@1"] } }' }),
+        ).toBe("\nfalse\n");
+    });
+});

@@ -15,8 +15,9 @@
 #   lint-format    generic lint and format checks of every file, after
 #                  header-sync and against the commit it pushed. With
 #                  `check-lints: true`, as a repository built on
-#                  chewygumxx/shared-config sets, only the zsh check, as
-#                  its own `check` runs the rest
+#                  chewygumxx/shared-config sets, none, as its own `check`
+#                  runs them all; zsh still runs while its hk-config
+#                  predates the zsh step
 #   check          with `check: true`, the repository's own `check` script
 #                  (lint.yaml) against the commit header-sync pushed
 #   metadata-sync  applies .repo-metadata.jsonc to the repository settings on

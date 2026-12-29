@@ -14,7 +14,8 @@
 # Prints "true" when the repository's lockfile resolves
 # @chewygumxx/hk-config anywhere in its tree, as a collection places it, and
 # "false" otherwise. Such a repository runs hk-config's steps, every linter
-# here but shuck, in its own `check`, with the same shared configuration.
+# here, shuck from 0.9.0 (see managed-zsh.sh), in its own `check`, with the
+# same shared configuration.
 # Needs only grep, as detect runs before any tool is installed.
 
 set -euo pipefail

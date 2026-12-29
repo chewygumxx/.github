@@ -16,9 +16,9 @@ description: >-
 inputs:
     base:
         description: >-
-            Commit known to pass, such as the detect action's `base` output:
-            only files changed since it are searched. Empty searches every
-            file.
+            A commit to check deliberately less than every file against,
+            which the job's summary then notes: only files changed since
+            it are searched. Empty searches every file.
         default: ""
 
 runs:

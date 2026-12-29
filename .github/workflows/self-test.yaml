@@ -83,12 +83,10 @@ jobs:
             contents: read
 
         steps:
-            # The whole history, to find the last passing commit in.
             - name: Checkout
               uses: actions/checkout@v7
               with:
                   ref: ${{ needs.header-sync.outputs.sha }}
-                  fetch-depth: 0
                   persist-credentials: false
 
             - name: Detect

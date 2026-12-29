@@ -19,10 +19,11 @@ description: >-
 inputs:
     base:
         description: >-
-            Commit known to pass, such as the detect action's `base` output:
-            the workflows are linted only when a workflow, action or the
-            linter's configuration changed since it, and then all of them,
-            as each is checked against those it calls. Empty lints them.
+            A commit to check deliberately less than every file against,
+            which the job's summary then notes: the workflows are linted
+            only when a workflow, action or the linter's configuration
+            changed since it, and then all of them, as each is checked
+            against those it calls. Empty lints them.
         default: ""
 
 runs:

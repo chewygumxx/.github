@@ -9,22 +9,21 @@
 #
 #
 
-# Usage: LINT_BASE=COMMIT scope.sh KIND
+# Usage: [LINT_BASE=COMMIT] scope.sh KIND
 #
-# Prints how much of one kind of file a lint must check against LINT_BASE,
-# the last commit known to pass (see base.sh):
+# Prints how much of one kind of file a lint must check:
 #
 #   all      every file: LINT_BASE is empty or missing, or a file that
 #            configures the linter changed, which can break any file
 #   changed  only the files changed since LINT_BASE; tracked.sh lists them
 #   none     nothing of this kind changed
 #
-# KIND is actions, shell, zsh, toml, yaml, editorconfig or emdash. Each lint
-# is per file, so a file identical to its passing state still passes, given
-# the same configuration. The configuration is what this list names; the
-# linters and house style pinned by this repository's tag are not, so after
-# moving the tag, run the caller's workflow by workflow_dispatch to check
-# everything.
+# KIND is actions, shell, zsh, toml, yaml, editorconfig or emdash. CI sets
+# no LINT_BASE, and checks every file: the linters and house style pinned
+# by this repository's tag move with it, and no earlier run shows which
+# rules an unchanged file passed. A caller's own job may still pass a lint
+# action a `base`, to check deliberately less; this then says so in the
+# job's summary. Given by hand, LINT_BASE replays such a decision.
 
 set -euo pipefail
 
@@ -111,4 +110,9 @@ changed=$("${list[@]}" | grep -cz . || true)
 if [[ $kind == zsh ]] && shuck_configured; then
     changed=$((changed + $("$lib/filetype.sh" sh | grep -cz . || true)))
 fi
-((changed)) && echo changed || echo none
+((changed)) && scope=changed || scope=none
+# A narrower check than CI's, so the job's summary says what it left out.
+if [[ -n ${GITHUB_STEP_SUMMARY-} ]]; then
+    echo "$kind: only the files changed since $LINT_BASE ($scope)" >>"$GITHUB_STEP_SUMMARY"
+fi
+echo "$scope"

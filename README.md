@@ -180,48 +180,33 @@ the house style for YAML. It takes indentation from `.editorconfig` either
 way. Pass `editorconfig-args` to give
 editorconfig-checker further flags.
 
-## Linting only what changed
+## What the lints check
 
-`lint-format` checks only what changed since the last commit known to pass. A
-pull request is answerable for its own changes, so it is diffed against its
-fork point. A push is diffed against the commit of the caller workflow's last
-successful push run on its branch: once a lint fails, its files stay in scope
-on every later push, whether or not that push touches them, until a run
-passes. A lint is skipped when nothing of its kind changed, and otherwise
-given only the changed files, except that a change to a file configuring it,
-such as `.editorconfig`, `.yamllint.yaml` or `bun.lock`, checks every file.
-`actions/lib/scope.sh` lists those files for each lint, and jactionlint checks
-every workflow and action whenever any workflow or action changes.
-
-Everything is checked on `workflow_dispatch`, on the first push of a branch,
-under act, and whenever the last passing commit cannot be found: when the
-caller's token cannot list its workflow runs, or the commit is gone after a
-force push. A public repository's default token can list them. A private
-one's needs `actions: read`, which `standard.yaml` does not pass on to
-`lint-format`, so a private repository's push runs check every file; a job of
-its own calling `actions/detect` with that permission scopes them.
-
-The linters and the shared configuration are pinned by this repository's tag,
-unless the caller declares the configuration itself, so moving `v1` re-checks
-nothing by itself. Run a
-caller's workflow by `workflow_dispatch` to check everything against the new
-tag.
+`lint-format` checks every file of each kind the repository tracks, on every
+event, and skips the job of a kind it does not track. The linters and the
+shared configuration are pinned by this repository's tag, unless the caller
+declares the configuration itself, so they move whenever `v1` does: a
+commit that passed under the previous linters says nothing about the
+current ones, and an unchanged file can start failing. Every file of a kind
+costs well under a second to lint; almost all of a job's time is its
+checkout and tool setup.
 
 A repository using the composite actions directly gets the same from
-`actions/detect`, checked out with `fetch-depth: 0`, whose `base` output each
-lint action takes as its `base` input; without one it checks every file.
+`actions/detect`, whose `*-scope` outputs gate each lint. Its `base` output
+is always empty and kept for callers that pass it on. A job of the
+repository's own may give a lint action a `base` to check deliberately
+less: only the files changed since that commit, or every file when one
+configuring the linter changed (`actions/lib/scope.sh` lists those for each
+lint). The job's summary then names each kind it narrowed. Set as
+`LINT_BASE`, the same commit replays the decision with `scope.sh` locally.
 
 ```yaml
 steps:
   - uses: actions/checkout@v7
-    with:
-      fetch-depth: 0
   - id: detect
     uses: chewygumxx/.github/actions/detect@v1
   - if: steps.detect.outputs.shell-scope != 'none'
     uses: chewygumxx/.github/actions/lint-shell@v1
-    with:
-      base: ${{ steps.detect.outputs.base }}
 ```
 
 ## Running CI locally

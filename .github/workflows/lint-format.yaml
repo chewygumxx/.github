@@ -9,11 +9,11 @@
 #
 
 # Reusable: repository-agnostic linting and format checks, one job per kind
-# of file. A job runs only when its kind of file is tracked and changed since
-# the last commit known to pass, and then checks only the changed files,
-# unless a file configuring its linter changed (see actions/lib/base.sh and
-# actions/lib/scope.sh). workflow_dispatch checks everything. A job skipped
-# by its condition still satisfies a required status check. The tools and
+# of file. A job runs only when its kind of file is tracked, and then checks
+# every file of it: the linters move with this repository's tag, so no
+# earlier run shows which rules an unchanged file passed (see
+# actions/lib/scope.sh). A job skipped by its condition still satisfies a
+# required status check. The tools and
 # their configuration are chewygumxx/shared-config's, as `actions/package.json`
 # pins them, independent of the caller's unless it declares them itself.
 #
@@ -137,12 +137,10 @@ jobs:
             emdash-scope: ${{ steps.detect.outputs.emdash-scope }}
 
         steps:
-            # The whole history, to find the last passing commit in.
             - name: Checkout
               uses: actions/checkout@v7
               with:
                   ref: ${{ inputs.ref }}
-                  fetch-depth: 0
                   persist-credentials: false
 
             - name: Detect

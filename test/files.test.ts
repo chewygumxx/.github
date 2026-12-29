@@ -12,6 +12,7 @@
 // sees, and how much of them.
 
 import { afterAll, describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, commit, lib, repo, run } from "./helpers.ts";
 
@@ -119,6 +120,24 @@ describe("scope.sh", () => {
                     "all",
                 ]);
         }
+    });
+
+    it("says in the job's summary when it checks less than every file", () => {
+        const { root, head } = repo({ "a.toml": "", "a.yaml": "" });
+        commit(root, { "a.toml": "a = 1\n" });
+        const summary = join(root, ".summary");
+        for (const kind of ["toml", "yaml"])
+            run(root, join(lib, "scope.sh"), [kind], {
+                LINT_BASE: head,
+                GITHUB_STEP_SUMMARY: summary,
+            });
+        run(root, join(lib, "scope.sh"), ["toml"], {
+            GITHUB_STEP_SUMMARY: summary,
+        });
+        expect(readFileSync(summary, "utf8")).toBe(
+            `toml: only the files changed since ${head} (changed)\n` +
+                `yaml: only the files changed since ${head} (none)\n`,
+        );
     });
 
     it("rejects an unknown kind", () => {

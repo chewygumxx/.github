@@ -10,24 +10,23 @@
 
 name: Detect Lintable Files
 description: >-
-    Reports which kinds of file the checked-out repository tracks, and how
-    much of each changed since the last commit known to pass, for gating the
-    lint jobs that apply to them. Check out with `fetch-depth: 0`, or every
-    file is checked.
+    Reports which kinds of file the checked-out repository tracks, for
+    gating the lint jobs that apply to them. Each lint checks every file of
+    its kind: the checkers move with this repository's major tag, so no
+    earlier run shows which rules an unchanged file has passed.
 
 inputs:
     token:
         description: >-
-            Token listing the caller workflow's runs, to find the last
-            successful push run; it needs `actions: read`, which a public
-            repository's default token is given
-        default: ${{ github.token }}
+            Unused: once read to find the last successful push run, which
+            no longer narrows what is checked
+        default: ""
 
 outputs:
     base:
         description: >-
-            Commit the lints may diff against, for the lint actions' `base`;
-            empty when every file must be checked
+            Always empty, so the lint actions given it check every file;
+            kept for the callers that pass it on
         value: ${{ steps.detect.outputs.base }}
     managed:
         description: >-
@@ -59,8 +58,8 @@ outputs:
         value: ${{ steps.detect.outputs.editorconfig }}
     actions-scope:
         description: >-
-            "all", "changed" or "none": how much of the workflows to lint, as
-            for each kind below; "none" when none are tracked or none changed
+            "all" or "none": whether to lint the workflows, as for each kind
+            below; "none" when none are tracked
         value: ${{ steps.detect.outputs.actions-scope }}
     shell-scope:
         description: How much of the sh and bash scripts to lint
@@ -86,22 +85,13 @@ outputs:
 runs:
     using: composite
     steps:
-        # Presence across the whole repository, then how much of each kind
-        # changed since `base` (see lib/base.sh and lib/scope.sh): a kind
-        # tracked but unchanged is "none", and its lint job is skipped.
-        # Symlinks are not counted, as the linters skip them.
+        # Presence across the whole repository: a kind tracked is "all",
+        # and its lint job checks every file of it; a kind not tracked is
+        # "none", and its job is skipped (see lib/scope.sh). Symlinks are
+        # not counted, as the linters skip them.
         - name: Detect
           id: detect
           shell: bash
-          env:
-              EVENT: ${{ github.event_name }}
-              PR_BASE: ${{ github.event.pull_request.base.sha }}
-              REF_TYPE: ${{ github.ref_type }}
-              REF_NAME: ${{ github.ref_name }}
-              WORKFLOW_REF: ${{ github.workflow_ref }}
-              REPOSITORY: ${{ github.repository }}
-              API: ${{ github.api_url }}
-              TOKEN: ${{ inputs.token }}
           run: |
               lib=$GITHUB_ACTION_PATH/../lib
               # Reads all of its input: grep -q would stop at the first
@@ -126,11 +116,11 @@ runs:
               yaml=$("$lib/tracked.sh" '*.yaml' '*.yml' | any)
               editorconfig=$("$lib/tracked.sh" .editorconfig | any)
               managed=$("$lib/managed.sh")
-              base=$("$lib/base.sh")
+              base=''
               # KIND PRESENT
               scope() {
                   if [[ $2 == true ]]; then
-                      LINT_BASE=$base "$lib/scope.sh" "$1"
+                      LINT_BASE='' "$lib/scope.sh" "$1"
                   else
                       echo none
                   fi

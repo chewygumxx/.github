@@ -135,8 +135,8 @@ steps:
 Each action takes its configuration and tools from chewygumxx/shared-config,
 never a copy. `actions/package.json` pins the shared packages, which the
 action installs with Bun beside itself; the linters come from mise at the
-versions `@chewygumxx/hk-config`'s `tools.toml` pins, and shuck, which hk-config
-has no step for, from `actions/mise.toml`. Neither reads the caller's
+versions `@chewygumxx/hk-config`'s `tools.toml` pins, shuck included, the same
+pin hk-config's zsh step runs. Neither reads the caller's
 `mise.toml`, so every repository lints with the same versions. Dependabot
 updates the packages.
 

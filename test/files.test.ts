@@ -122,6 +122,46 @@ describe("scope.sh", () => {
         }
     });
 
+    // An unchanged script, an extensionless completion found by its
+    // modeline, and a root shuck configuration (chewygumxx/.github#25).
+    const shucked = () =>
+        repo({
+            "a.sh": "#!/bin/sh\necho a\n",
+            "completions/_x": "#compdef x\n# vim:set filetype=zsh:\n_files\n",
+            ".shuck.toml": '[format]\nindent-style = "space"\n',
+        });
+
+    it("checks every zsh script when a nested shuck configuration changes", () => {
+        const { root, head } = shucked();
+        const added = commit(root, {
+            "completions/.shuck.toml": "[format]\nindent-width = 2\n",
+        });
+        expect(scope(root, "zsh", head)).toBe("all");
+        const edited = commit(root, {
+            "completions/.shuck.toml": "[format]\nindent-width = 8\n",
+        });
+        expect(scope(root, "zsh", added)).toBe("all");
+        commit(root, { "completions/.shuck.toml": null });
+        expect(scope(root, "zsh", edited)).toBe("all");
+    });
+
+    it("hands every sh script back when the root shuck configuration goes", () => {
+        const { root, head } = shucked();
+        commit(root, { ".shuck.toml": null });
+        expect(scope(root, "zsh", head)).toBe("all");
+        expect(scope(root, "shell", head)).toBe("all");
+    });
+
+    it("checks only an edited completion", () => {
+        const { root, head } = shucked();
+        commit(root, {
+            "completions/_x":
+                "#compdef x\n# vim:set filetype=zsh:\n_files -g '*.md'\n",
+        });
+        expect(scope(root, "zsh", head)).toBe("changed");
+        expect(scope(root, "shell", head)).toBe("none");
+    });
+
     it("says in the job's summary when it checks less than every file", () => {
         const { root, head } = repo({ "a.toml": "", "a.yaml": "" });
         commit(root, { "a.toml": "a = 1\n" });

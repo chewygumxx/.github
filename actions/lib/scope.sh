@@ -61,13 +61,16 @@ actions)
     list=("$lib/tracked.sh" '.github/workflows/*.yml' '.github/workflows/*.yaml')
     ;;
 shell)
-    # shfmt takes its style from .editorconfig.
+    # shfmt takes its style from .editorconfig. A root shuck configuration
+    # decides whether shuck or ShellCheck checks these scripts, so adding or
+    # removing one hands every script to the other.
     config=(.shellcheckrc shellcheckrc .editorconfig '*/.editorconfig'
-        package.json bun.lock package-lock.json)
+        .shuck.toml shuck.toml package.json bun.lock package-lock.json)
     list=("$lib/filetype.sh" sh)
     ;;
 zsh)
-    config=(.shuck.toml shuck.toml)
+    # shuck reads the configuration nearest each script, nested ones too.
+    config=(.shuck.toml shuck.toml '*/.shuck.toml' '*/shuck.toml')
     list=("$lib/filetype.sh" zsh)
     ;;
 toml)

@@ -102,6 +102,11 @@ hooks.
 names Ubuntu packages, separated by spaces, to install before the toolchain,
 for a script that needs tools mise does not provide.
 
+`lint.yaml` runs `mise install` again once the packages are installed, for the
+tools the configuration packages pin through `.config/mise/conf.d/`, and saves
+mise's cache at the end of the job under a key that includes the lockfile, so
+a later run restores those tools rather than downloading them again.
+
 ## Composite actions
 
 Each lint action runs as steps inside the caller's job, so a repository's own

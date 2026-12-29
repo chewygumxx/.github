@@ -66,9 +66,6 @@ jobs:
                   sudo apt-get update
                   sudo apt-get install -y "${packages[@]}"
 
-            - name: Setup Toolchain
-              uses: jdx/mise-action@v5
-
             # bun.lock means Bun; package-lock.json means npm. Both, or
             # neither, is an error, not a guess.
             - name: Detect Package Manager
@@ -96,6 +93,17 @@ jobs:
                       exit 1
                   fi
 
+            # The tools the configuration packages pin come through
+            # .config/mise/conf.d/ links into node_modules, which mise sees
+            # only once the packages install. So the key names the lockfile
+            # too, and the cache is saved at the end of the job, once the
+            # step after the install has added them.
+            - name: Setup Toolchain
+              uses: jdx/mise-action@v5
+              with:
+                  cache_key: "{{default}}-${{ hashFiles(steps.pm.outputs.lockfile) }}"
+                  cache_save_post: true
+
             - name: Cache Packages
               uses: actions/cache@v6
               with:
@@ -115,6 +123,9 @@ jobs:
                       exit 1
                       ;;
                   esac
+
+            - name: Install Package Tools
+              run: mise install
 
             - name: Run Script
               env:

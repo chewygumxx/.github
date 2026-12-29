@@ -5,6 +5,7 @@
         "compdef",
         "dgst",
         "ecrc",
+        "endswith",
         "errexit",
         "eventpath",
         "gpgsign",

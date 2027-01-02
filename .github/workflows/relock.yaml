@@ -108,17 +108,25 @@ jobs:
                   cache: false
 
             # Each root's packages, as its lockfile says, so the links in its
-            # `conf.d/` resolve. No package's scripts run.
+            # `conf.d/` resolve. No dependency's scripts run; the root's own
+            # `postinstall`, which a repository whose runner-unpacked action
+            # cannot hold the links uses to make them, does.
             - name: Install the Packages
               if: steps.roots.outputs.found == 'true'
               env:
                   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
               run: |
                   while IFS= read -r root; do
+                      pm=
                       if [[ -f $root/bun.lock ]]; then
+                          pm=bun
                           (cd "$root" && mise exec -- bun install --frozen-lockfile --ignore-scripts)
                       elif [[ -f $root/package-lock.json ]]; then
+                          pm=npm
                           (cd "$root" && mise exec -- npm ci --ignore-scripts)
+                      fi
+                      if [[ -n $pm ]] && jq -e '.scripts.postinstall' "$root/package.json" >/dev/null; then
+                          (cd "$root" && mise exec -- "$pm" run postinstall)
                       fi
                   done < "$RUNNER_TEMP/roots"
 

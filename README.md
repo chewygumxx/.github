@@ -79,7 +79,8 @@ A bump of a configuration package can move the tools that package pins, and
 Dependabot does not run mise, so its pull request would fail until someone
 ran `mise lock`. On a pull request Dependabot opens from a branch of the
 repository, the `relock` job does: it installs the packages, without their
-scripts, runs `mise lock` in each root that has a tracked `mise.lock`, and
+scripts but for the root's own `postinstall`, runs `mise lock` in each root
+that has a tracked `mise.lock`, and
 commits any change to the lockfiles and their pipx sidecars, as
 `build: Relock the tools`. The rest of the run checks that commit. Like the
 header sync's, it starts no run of its own, as GITHUB_TOKEN's pushes never
@@ -93,8 +94,9 @@ the repository root before the lock, for a root whose configuration needs
 more than its packages, such as a `conf.d/` link a package script would
 have made: the job fails rather than lock with a link that resolves to
 nothing, which would drop that link's tools from the lock. This repository
-links its own with its `postinstall` script, and `actions/`'s with
-`actions/lib/link-tools.sh`. `relock: false` switches it off.
+links its own with its `postinstall` script, which the job runs, and
+`actions/`'s with `actions/lib/link-tools.sh`, its prepare command.
+`relock: false` switches it off.
 
 ## Reusable workflows
 

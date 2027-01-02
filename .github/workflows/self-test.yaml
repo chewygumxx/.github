@@ -39,14 +39,15 @@ concurrency:
 
 jobs:
     # relock.yaml from the working tree, over both locks: the repository's
-    # and the composite actions'. Neither commits its `conf.d/` links, which
-    # the postinstall script and link-tools.sh make, so both run first.
+    # and the composite actions'. Neither commits its `conf.d/` links: the
+    # relock runs the root's postinstall script, which makes the first, and
+    # link-tools.sh makes the actions'.
     relock:
         permissions:
             contents: write
         uses: ./.github/workflows/relock.yaml
         with:
-            prepare: bun run postinstall && actions/lib/link-tools.sh
+            prepare: actions/lib/link-tools.sh
 
     # As sync-header-metadata.yaml, with the working tree's action, after
     # relock. It does not run under act, which cannot push.

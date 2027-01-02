@@ -71,7 +71,7 @@ jobs:
                   persist-credentials: false
 
             - name: Apply Metadata
-              uses: chewygumxx/sync-repo-metadata@v2.2.0
+              uses: chewygumxx/sync-repo-metadata@v2.3.0
               with:
                   metadata_path: ${{ inputs.metadata-path }}
                   token: ${{ steps.app-token.outputs.token }}

@@ -4,13 +4,13 @@
     "description": "The shared configuration and tools the composite actions lint callers with",
     "license": "GPL-3.0-only",
     "dependencies": {
-        "@chewygumxx/editorconfig-checker-config": "1.1.1",
-        "@chewygumxx/hk-config": "0.9.6",
-        "@chewygumxx/jactionlint-config": "0.3.3",
-        "@chewygumxx/prettier-config": "1.0.2",
-        "@chewygumxx/shellcheck-config": "1.1.1",
-        "@chewygumxx/tombi-config": "0.0.3",
-        "@chewygumxx/yamllint-config": "1.0.2",
+        "@chewygumxx/editorconfig-checker-config": "1.2.1",
+        "@chewygumxx/hk-config": "0.12.0",
+        "@chewygumxx/jactionlint-config": "0.5.0",
+        "@chewygumxx/prettier-config": "1.1.1",
+        "@chewygumxx/shellcheck-config": "1.2.1",
+        "@chewygumxx/tombi-config": "0.1.1",
+        "@chewygumxx/yamllint-config": "1.1.1",
         "prettier": "3.10.3",
         "sync-header-metadata": "2.4.3"
     }

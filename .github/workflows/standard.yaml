@@ -152,13 +152,13 @@ jobs:
         permissions:
             contents: read
             pull-requests: read
-        uses: chewygumxx/.github/.github/workflows/commitlint.yaml@v1
+        uses: $/.github/workflows/commitlint.yaml
 
     header-sync:
         if: inputs.header-sync && github.actor != 'nektos/act'
         permissions:
             contents: write
-        uses: chewygumxx/.github/.github/workflows/sync-header-metadata.yaml@v1
+        uses: $/.github/workflows/sync-header-metadata.yaml
 
     # Runs whether header-sync succeeded, failed (e.g. a fork's pull request
     # cannot be pushed to) or was switched off; only its ordering matters.
@@ -167,7 +167,7 @@ jobs:
         if: ${{ !cancelled() && inputs.lint-format }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint-format.yaml@v1
+        uses: $/.github/workflows/lint-format.yaml
         with:
             ref: ${{ needs.header-sync.outputs.sha }}
             editorconfig-args: ${{ inputs.editorconfig-args }}
@@ -181,7 +181,7 @@ jobs:
         if: ${{ !cancelled() && inputs.check }}
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/lint.yaml@v1
+        uses: $/.github/workflows/lint.yaml
         with:
             ref: ${{ needs.header-sync.outputs.sha }}
 
@@ -195,7 +195,7 @@ jobs:
             )
         permissions:
             contents: read
-        uses: chewygumxx/.github/.github/workflows/sync-repo-metadata.yaml@v1
+        uses: $/.github/workflows/sync-repo-metadata.yaml
         with:
             client-id: ${{ inputs.metadata-client-id }}
             metadata-path: ${{ inputs.metadata-path }}

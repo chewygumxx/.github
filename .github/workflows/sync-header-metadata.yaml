@@ -53,17 +53,17 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ github.head_ref || github.ref_name }}
                   persist-credentials: true
 
             - name: Update tracked files
-              uses: chewygumxx/.github/actions/sync-headers@v1
+              uses: $/actions/sync-headers
 
             - name: Commit changes
               id: commit
-              uses: stefanzweifel/git-auto-commit-action@v7
+              uses: stefanzweifel/git-auto-commit-action@v7.3.1
               with:
                   commit_message: "chore: Sync header metadata"
 

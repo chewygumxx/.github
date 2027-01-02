@@ -109,8 +109,13 @@ locally in Docker, without the syncs.
 
 ## Versioning
 
-Callers pin the `v1` tag, and the workflows reference the actions and
-each other at `v1` too. Release Please proposes each `vX.Y.Z` release
+Callers pin the `v1` tag or a release's commit. The workflows reach
+this repository's other workflows and actions by `$/`, which resolves
+at the commit that runs, never by `@v1`, and
+`.github/workflows/actions.lock` pins every other action: run
+`gh actions-lock --ignore-local-actions` after changing a `uses:`, and
+commit the lock. `self-test` keeps `./actions`, which run the working
+tree, as `mise run act` needs. Release Please proposes each `vX.Y.Z` release
 from the commit messages, so their types are the changelog: `feat` and
 `fix` are what callers see, and a breaking change, marked `!`, needs a
 new major tag. Once the release pull request merges and `self-test`

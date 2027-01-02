@@ -60,18 +60,18 @@ jobs:
             # secret.
             - name: Mint App Installation Token
               id: app-token
-              uses: actions/create-github-app-token@v3
+              uses: actions/create-github-app-token@v3.5.0
               with:
                   client-id: ${{ inputs.client-id }}
                   private-key: ${{ secrets.private-key }}
                   permission-administration: write
 
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@v7.0.1
               with:
                   persist-credentials: false
 
             - name: Apply Metadata
-              uses: chewygumxx/sync-repo-metadata@v2
+              uses: chewygumxx/sync-repo-metadata@v2.2.0
               with:
                   metadata_path: ${{ inputs.metadata-path }}
                   token: ${{ steps.app-token.outputs.token }}

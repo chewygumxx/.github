@@ -91,10 +91,12 @@ runs:
 EOF
 args+=(--local-repository "actions/checkout@v7=$stub")
 
-# Workflows and actions reference this repository at @v1. Here, its own
-# checkout stands in for v1, as `self-test` uses `./actions`. A caller can
-# point ACT_GITHUB at a local checkout the same way, to try an unreleased
-# change before v1 moves.
+# A caller references this repository at @v1. Here, its own checkout
+# stands in for v1, as `self-test` uses `./actions`. A caller can point
+# ACT_GITHUB at a local checkout the same way, to try an unreleased change
+# before v1 moves. act refuses the self-repository form `$/` that the
+# workflows use within this repository (nektos/act#6189), so only what
+# avoids it runs.
 origin=$(git remote get-url origin 2>/dev/null) || origin=
 if [[ $origin =~ [:/]chewygumxx/\.github(\.git)?$ ]]; then
     ACT_GITHUB=${ACT_GITHUB:-$PWD}

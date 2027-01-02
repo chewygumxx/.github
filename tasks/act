@@ -93,7 +93,8 @@ EOF
 # by which this repository's workflows reach its own workflows and actions
 # at the commit that runs. So each tree of it the run uses is copied, and in
 # the copy `$/path` becomes `chewygumxx/.github/path@<ref>`, the same path
-# at the same commit, which act then takes from the copy.
+# at the same commit, which act then takes from the copy. Drop the rewrite
+# once an act release resolves `$/` (nektos/act#6285): issue #38 here.
 self_copy() { # <source> <ref> <copy>
     mkdir -p -- "$3"
     git -C "$1" ls-files -z --cached --others --exclude-standard |

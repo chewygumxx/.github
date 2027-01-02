@@ -60,7 +60,7 @@ jobs:
                   persist-credentials: true
 
             - name: Update tracked files
-              uses: ./actions/sync-headers
+              uses: $/actions/sync-headers
 
             - name: Commit changes
               id: commit
@@ -91,47 +91,47 @@ jobs:
 
             - name: Detect
               id: detect
-              uses: ./actions/detect
+              uses: $/actions/detect
 
             - name: Lint Workflows
               if: steps.detect.outputs.actions-scope != 'none'
-              uses: ./actions/lint-actions
+              uses: $/actions/lint-actions
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint Shell Scripts
               if: steps.detect.outputs.shell-scope != 'none'
-              uses: ./actions/lint-shell
+              uses: $/actions/lint-shell
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint Zsh
               if: steps.detect.outputs.zsh-scope != 'none'
-              uses: ./actions/lint-zsh
+              uses: $/actions/lint-zsh
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint TOML
               if: steps.detect.outputs.toml-scope != 'none'
-              uses: ./actions/lint-toml
+              uses: $/actions/lint-toml
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint YAML
               if: steps.detect.outputs.yaml-scope != 'none'
-              uses: ./actions/lint-yaml
+              uses: $/actions/lint-yaml
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint EditorConfig
               if: steps.detect.outputs.editorconfig-scope != 'none'
-              uses: ./actions/lint-editorconfig
+              uses: $/actions/lint-editorconfig
               with:
                   base: ${{ steps.detect.outputs.base }}
 
             - name: Lint Em Dashes
               if: steps.detect.outputs.emdash-scope != 'none'
-              uses: ./actions/lint-emdash
+              uses: $/actions/lint-emdash
               with:
                   base: ${{ steps.detect.outputs.base }}
 
@@ -161,42 +161,42 @@ jobs:
 
             - name: Detect
               id: detect
-              uses: ./.self/actions/detect
+              uses: $/actions/detect
 
             - name: Lint Workflows
               id: actions
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-actions
+              uses: $/actions/lint-actions
 
             - name: Lint Shell Scripts
               id: shell
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-shell
+              uses: $/actions/lint-shell
 
             - name: Lint Zsh
               id: zsh
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-zsh
+              uses: $/actions/lint-zsh
 
             - name: Lint TOML
               id: toml
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-toml
+              uses: $/actions/lint-toml
 
             - name: Lint YAML
               id: yaml
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-yaml
+              uses: $/actions/lint-yaml
 
             - name: Lint EditorConfig
               id: editorconfig
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-editorconfig
+              uses: $/actions/lint-editorconfig
 
             - name: Lint Em Dashes
               id: emdash
               continue-on-error: ${{ matrix.kind == 'dirty' }}
-              uses: ./.self/actions/lint-emdash
+              uses: $/actions/lint-emdash
 
             - name: Check the Outcomes
               env:
@@ -232,13 +232,11 @@ jobs:
 
     # Every action the workflows use, direct or transitive, against the
     # commit .github/workflows/actions.lock records, writing nothing. The
-    # callers' workflows reach this repository's actions and workflows by
-    # `$/`, at the commit that runs, and the lock covers what those use;
-    # this workflow's own `./actions` run the working tree, as `act` needs,
-    # which the lock cannot cover. Update the lock on purpose: `gh
-    # actions-lock --ignore-local-actions` after changing a `uses:`, with
-    # `--relock` to advance a moved tag. The extension, a binary, is pinned
-    # to its v0.5.1 release.
+    # workflows reach this repository's actions and workflows by `$/`, at
+    # the commit that runs, so the lock covers what those use too; GitHub
+    # refuses an action the lock lacks. Update the lock on purpose: `gh
+    # actions-lock` after changing a `uses:`, with `--relock` to advance a
+    # moved tag. The extension, a binary, is pinned to its v0.5.1 release.
     actions-lock:
         runs-on: ubuntu-latest
         permissions:
@@ -257,7 +255,7 @@ jobs:
             - name: Verify the Lockfile
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh actions-lock --verify --ignore-local-actions
+              run: gh actions-lock --verify
 
     commitlint:
         permissions:

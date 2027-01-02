@@ -89,21 +89,55 @@ runs:
         - shell: bash
           run: cp -a -- "$GITHUB_ACTION_PATH/tree/." "$GITHUB_WORKSPACE"
 EOF
-args+=(--local-repository "actions/checkout@v7=$stub")
+# act does not resolve the self-repository form `$/` (nektos/act#6189),
+# by which this repository's workflows reach its own workflows and actions
+# at the commit that runs. So each tree of it the run uses is copied, and in
+# the copy `$/path` becomes `chewygumxx/.github/path@<ref>`, the same path
+# at the same commit, which act then takes from the copy.
+self_copy() { # <source> <ref> <copy>
+    mkdir -p -- "$3"
+    git -C "$1" ls-files -z --cached --others --exclude-standard |
+        (cd -- "$1" && tar -c --null --ignore-failed-read --warning=no-failed-read -T - -f -) |
+        tar -x -C "$3" -f -
+    find "$3" -name node_modules -prune -o -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 |
+        xargs -0 -r sed -i -E "s#^([[:space:]-]*uses:[[:space:]]*)[\$]/([^[:space:]]+)#\\1chewygumxx/.github/\\2@$2#"
+    args+=(--local-repository "chewygumxx/.github@$2=$3")
+}
 
-# A caller references this repository at @v1. Here, its own checkout
-# stands in for v1, as `self-test` uses `./actions`. A caller can point
-# ACT_GITHUB at a local checkout the same way, to try an unreleased change
-# before v1 moves. act refuses the self-repository form `$/` that the
-# workflows use within this repository (nektos/act#6189), so only what
-# avoids it runs.
+# Here, the working tree stands in for the commit, and the workflow act
+# reads is the copy's. A caller's workflow names this repository at a ref,
+# a release's commit or v1: ACT_GITHUB, a local checkout, stands in for
+# each, to try an unreleased change, or else the ref is fetched.
+workflows=$workflow
 origin=$(git remote get-url origin 2>/dev/null) || origin=
 if [[ $origin =~ [:/]chewygumxx/\.github(\.git)?$ ]]; then
-    ACT_GITHUB=${ACT_GITHUB:-$PWD}
+    self_copy "$root" act "$stub/self"
+    workflows=$stub/self/$workflow
+else
+    # grep fails when the workflow names no ref, and leaves none.
+    refs=$(grep -ohE 'chewygumxx/\.github/[^@[:space:]]+@[^[:space:]#]+' "$workflow") || true
+    refs=$(awk -F@ 'NF > 1 && !seen[$NF]++ { print $NF }' <<<"$refs")
+    while read -r ref; do
+        [[ -n $ref ]] || continue
+        source=${ACT_GITHUB-}
+        if [[ -z $source ]]; then
+            source=$stub/fetch-$ref
+            git init -q -- "$source"
+            git -C "$source" fetch -q --depth 1 https://github.com/chewygumxx/.github.git "$ref"
+            git -C "$source" checkout -q FETCH_HEAD
+        fi
+        self_copy "$source" "$ref" "$stub/github-$ref"
+    done <<<"$refs"
 fi
-if [[ -n ${ACT_GITHUB-} ]]; then
-    args+=(--local-repository "chewygumxx/.github@v1=$ACT_GITHUB")
-fi
+
+# The stand-in answers each ref of actions/checkout that any of the
+# workflows names, as a lockfile narrows them to releases such as v7.0.1.
+# grep fails on a pattern that matches no file, and reads the rest.
+checkouts=$(grep -ohE 'actions/checkout@[^[:space:]#]+' -- .github/workflows/*.y*ml "$stub"/*/.github/workflows/*.y*ml 2>/dev/null) || true
+checkouts=$(awk '!seen[$0]++' <<<"$checkouts")
+while read -r use; do
+    [[ -z $use ]] || args+=(--local-repository "$use=$stub")
+done <<<"$checkouts"
 
 # A token spares act GitHub's anonymous rate limit when it fetches actions.
 if GITHUB_TOKEN=$(gh auth token 2>/dev/null); then
@@ -112,7 +146,7 @@ if GITHUB_TOKEN=$(gh auth token 2>/dev/null); then
 fi
 
 mise exec "${tools[@]}" -- act push \
-    --workflows "$workflow" \
+    --workflows "$workflows" \
     --eventpath "$event" \
     --platform ubuntu-latest=catthehacker/ubuntu:act-latest \
     --rm \

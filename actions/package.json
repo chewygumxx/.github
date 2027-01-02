@@ -2,7 +2,7 @@
     "name": "actions",
     "private": true,
     "description": "The shared configuration and tools the composite actions lint callers with",
-    "license": "GPL-3.0-only",
+    "license": "(0BSD OR CC0-1.0)",
     "dependencies": {
         "@chewygumxx/editorconfig-checker-config": "1.2.1",
         "@chewygumxx/hk-config": "0.12.0",

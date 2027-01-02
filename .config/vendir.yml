@@ -62,6 +62,12 @@ directories:
                 url: "https://github.com/jdx/usage"
                 ref: "v7.4.1"
                 depth: 1
+          - path: vendir
+            lazy: true
+            git:
+                url: "https://github.com/carvel-dev/vendir"
+                ref: "v0.47.0"
+                depth: 1
           - path: worktrunk
             lazy: true
             git:

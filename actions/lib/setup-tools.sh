@@ -12,11 +12,13 @@
 # Usage: setup-tools.sh [TOOL...]
 #
 # Installs the shared configuration packages `actions/package.json` pins,
-# then the named tools at the versions pinned by `actions/mise.toml` and
-# @chewygumxx/hk-config's `tools.toml`, and puts their bin directories on
-# the job's PATH. Later steps then run them from the calling repository's
-# checkout, where mise would otherwise resolve that repository's own
-# configuration instead. Bun is always installed, and on PATH.
+# then the named tools at the versions pinned by
+# `actions/.config/mise/config.toml` and @chewygumxx/hk-config's
+# `tools.toml`, as `actions/.config/mise/mise.lock` records them, and puts
+# their bin directories on the job's PATH. Later steps then run them from
+# the calling repository's checkout, where mise would otherwise resolve that
+# repository's own configuration instead. Bun is always installed, and on
+# PATH.
 
 set -euo pipefail
 
@@ -26,10 +28,8 @@ export MISE_TRUSTED_CONFIG_PATHS=$PWD
 mise install bun
 mise exec bun -- bun ci --ignore-scripts --silent
 
-# Made here rather than committed; see mise.toml.
-mkdir -p .config/mise/conf.d
-ln -sfn ../../../node_modules/@chewygumxx/hk-config/tools.toml \
-    .config/mise/conf.d/40-cgxx-hk.toml
+# Made here rather than committed; see .config/mise/config.toml.
+lib/link-tools.sh
 
 if (($#)); then
     mise install "$@"

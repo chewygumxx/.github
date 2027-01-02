@@ -31,5 +31,5 @@ node_modules/
 # in node_modules, it does not have.
 /.config/mise/conf.d/
 
-# Linked by actions/lib/setup-tools.sh when an action runs
-/actions/.config/
+# Linked by actions/lib/link-tools.sh when an action runs
+/actions/.config/mise/conf.d/

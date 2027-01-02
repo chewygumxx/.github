@@ -45,7 +45,7 @@ not a script elsewhere, to change what a task does.
 | Agent skills           | `skills`                | the skills CLI                                     | `skills-lock.json`                          |
 | Dependency source      | `vendor`                | chezmoi, from archives, into `vendor/`             | `.config/vendor.lock.toml`                  |
 | Worktrees              |                         | worktrunk, running `mise install` in each          | `.config/overlay/wt.toml`                   |
-| Linting callers        |                         | the composite actions, by shared-config's packages | `actions/package.json`, `actions/mise.toml` |
+| Linting callers        |                         | the composite actions, by shared-config's packages | `actions/package.json`, `actions/.config/`  |
 
 Each tool reads a shared configuration from its `@chewygumxx` package,
 which the file named here extends or imports; a setting of this
@@ -119,10 +119,12 @@ move it by hand.
 
 The actions take every house configuration from the
 `chewygumxx/shared-config` packages `actions/package.json` pins, and the
-linters' versions from `@chewygumxx/hk-config`'s `tools.toml`. Never copy
-a configuration into this repository: change it in shared-config, release
-it, then bump the pin. Read the `composing-github-workflows` skill before
-writing a workflow or action.
+linters' versions from `@chewygumxx/hk-config`'s `tools.toml`, as
+`actions/.config/mise/mise.lock` records them. Never copy a configuration
+into this repository: change it in shared-config, release it, then bump
+the pin and, in `actions/` once `lib/link-tools.sh` has run, `mise lock`.
+Read the `composing-github-workflows` skill before writing a workflow or
+action.
 
 ## Skills and Sources
 

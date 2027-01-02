@@ -1,0 +1,36 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+#:schema https://mise.jdx.dev/schema/mise.json
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/actions/.config/mise/config.toml
+#
+#
+
+#
+# What the composite actions in `actions/` need before, and besides, the
+# shared configuration packages `actions/package.json` pins. Each action
+# installs its tools from that directory, so the calling repository's own
+# mise configuration is never consulted and every caller lints alike.
+# `lib/setup-tools.sh` installs Bun from here, the packages with it, then
+# `lib/link-tools.sh` links @chewygumxx/hk-config's `tools.toml`, the
+# linters' pins, into `conf.d/` beside this file. The link is made at run
+# time, not committed: GitHub's runner fails to unpack an action whose
+# repository holds a link into `node_modules`.
+#
+
+[tools]
+bun = "1.4.5"
+
+# The tools declared here and in `conf.d/` install only as `mise.lock`
+# beside this file records them, for the platforms callers' jobs run on.
+# `mise lock`, run in `actions/` once the link is made, updates it after a
+# pin changes or a bump of `actions/package.json` moves hk-config's; on
+# Dependabot's pull requests, `self-test`'s relock job does.
+[settings]
+lockfile_platforms = [ "linux-x64", "linux-arm64", "macos-arm64" ]
+
+[tool_config]
+locked = true

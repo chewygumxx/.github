@@ -290,19 +290,23 @@ jobs:
     # request, unlike one of GITHUB_TOKEN, runs CI, and is skipped until the
     # RELEASE_APP_CLIENT_ID variable and RELEASE_APP_PRIVATE_KEY secret are
     # set.
-    # Every job it needs must have passed. That is said outright, since the
-    # implicit success() also fails on relock, which header-sync follows
-    # and which a push skips.
+    # Every job it needs must have passed, each named: the implicit
+    # success() fails on relock, which header-sync follows and a push
+    # skips, and `needs.*.result` holds that skipped ancestor's result too.
     release:
         needs: [header-sync, lint, fixtures, commitlint, check]
         if: >-
-            !cancelled() &&
-            !contains(needs.*.result, 'failure') &&
-            !contains(needs.*.result, 'cancelled') &&
-            !contains(needs.*.result, 'skipped') &&
-            vars.RELEASE_APP_CLIENT_ID != '' &&
-            github.event_name == 'push' &&
-            github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+            ${{
+                !cancelled() &&
+                needs.header-sync.result == 'success' &&
+                needs.lint.result == 'success' &&
+                needs.fixtures.result == 'success' &&
+                needs.commitlint.result == 'success' &&
+                needs.check.result == 'success' &&
+                vars.RELEASE_APP_CLIENT_ID != '' &&
+                github.event_name == 'push' &&
+                github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+            }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:

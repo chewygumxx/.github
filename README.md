@@ -1,14 +1,3 @@
----
-ctime: 2026-10-05
-mtime: 2026-10-05
-spdx: GPL-3.0-only
-title: ".github"
-description: Shared GitHub configuration for chewygumxx repositories
-tags:
-  - github
-  - repository
----
-
 <!--
    -
    - ~chewygumxx/.github.git

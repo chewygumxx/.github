@@ -1,8 +1,3 @@
----
-title: Repository Agent Instructions
-description: Repository agent instructions
----
-
 <!--
    -
    - ~chewygumxx/.github.git

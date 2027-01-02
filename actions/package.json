@@ -9,7 +9,7 @@
         "@chewygumxx/jactionlint-config": "0.5.0",
         "@chewygumxx/prettier-config": "1.1.1",
         "@chewygumxx/shellcheck-config": "1.2.1",
-        "@chewygumxx/tombi-config": "0.1.1",
+        "@chewygumxx/tombi-config": "0.1.2",
         "@chewygumxx/yamllint-config": "1.1.1",
         "prettier": "3.10.3",
         "sync-header-metadata": "2.4.3"

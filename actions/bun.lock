@@ -10,7 +10,7 @@
         "@chewygumxx/jactionlint-config": "0.5.0",
         "@chewygumxx/prettier-config": "1.1.1",
         "@chewygumxx/shellcheck-config": "1.2.1",
-        "@chewygumxx/tombi-config": "0.1.1",
+        "@chewygumxx/tombi-config": "0.1.2",
         "@chewygumxx/yamllint-config": "1.1.1",
         "prettier": "3.10.3",
         "sync-header-metadata": "2.4.3",
@@ -28,7 +28,7 @@
 
     "@chewygumxx/shellcheck-config": ["@chewygumxx/shellcheck-config@1.2.1", "", {}, "sha512-RpGeERlI2uQMydBzPEE3YDWAHILjcUt1eymIGDwu2CZH+ZfQj+Q39yGUjaRMNARYLLU7jTC1TreFtcrAHV/Z1w=="],
 
-    "@chewygumxx/tombi-config": ["@chewygumxx/tombi-config@0.1.1", "", {}, "sha512-R/5D6Dabx/AC1d9H0n/14VQVgayrIAbvUFksyot7v2d5xCyIMBB/z0ruV4Fndx1vTRqNhBmaVOr7Q15sJpyPug=="],
+    "@chewygumxx/tombi-config": ["@chewygumxx/tombi-config@0.1.2", "", {}, "sha512-rC9Ub4c2Xi5iNmwINS3lBydhGgpzVKFc4jczxP6Y5YX1ou0O6FnW2I3Kf3XAjeZmhh+VVt1M4r9uZgF2k+MvMA=="],
 
     "@chewygumxx/yamllint-config": ["@chewygumxx/yamllint-config@1.1.1", "", {}, "sha512-dkUoFSuQAwdZsiSlS3+rEOZaa9vXWjSwyUoit5WCQ91zuhkuY6Soa6OuoWWtm/XSPFyjSISyum0rasXrQct+gg=="],
 

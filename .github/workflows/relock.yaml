@@ -1,0 +1,236 @@
+# vim:set expandtab shiftwidth=4 filetype=yaml foldlevel=3:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/.github/workflows/relock.yaml
+#
+#
+
+# Reusable: on a pull request Dependabot opened from a branch of this
+# repository, brings each tracked mise lockfile up to date and commits the
+# result to the branch. A bump of a configuration package can move the tools
+# it pins, which a repository enforcing its lock (`[tool_config] locked =
+# true`) refuses to install until `mise lock` records them, and Dependabot
+# does not run mise. On any other event, or with no `mise.lock` tracked, it
+# does nothing. The caller job must grant `contents: write`.
+#
+#   jobs:
+#       relock:
+#           permissions:
+#               contents: write
+#           uses: chewygumxx/.github/.github/workflows/relock.yaml@v1
+#
+# `lock` installs the bumped packages, without their scripts, and runs mise
+# over their configuration with a read-only token; it hands on only the
+# changes to lockfiles, as a patch. `push`, which holds the write token, runs
+# none of the packages: it applies the patch only if it touches nothing but
+# lockfiles and their sidecars, commits and pushes. A push by GITHUB_TOKEN
+# starts no workflow run, so the caller's later jobs check out the `sha`
+# output, as they do the header sync's. Dependabot rebases no branch holding
+# another's commit: comment `@dependabot recreate` for a fresh one, which is
+# relocked in turn.
+
+name: Relock
+
+on:
+    workflow_call:
+        inputs:
+            prepare:
+                description: >-
+                    A command run from the repository root once the packages
+                    are installed, before the lock, for a configuration that
+                    needs more to resolve, such as a link made at run time
+                type: string
+                default: ""
+        outputs:
+            sha:
+                description: >-
+                    Commit pushed by the relock, or empty when every lock was
+                    current; later jobs check this out.
+                value: ${{ jobs.push.outputs.sha }}
+
+permissions:
+    contents: read
+
+jobs:
+    lock:
+        name: Lock
+        runs-on: ubuntu-latest
+        if: >-
+            github.actor != 'nektos/act' &&
+            github.event_name == 'pull_request' &&
+            github.event.pull_request.user.login == 'dependabot[bot]' &&
+            github.event.pull_request.head.repo.full_name == github.repository
+
+        permissions:
+            contents: read
+
+        outputs:
+            patch: ${{ steps.collect.outputs.patch }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7.0.1
+              with:
+                  ref: ${{ github.event.pull_request.head.sha }}
+                  persist-credentials: false
+
+            # A lockfile sits in the root it locks, or in that root's
+            # `.config/`, `.config/mise/`, `.mise/` or `mise/`.
+            - name: Find the Locked Roots
+              id: roots
+              run: |
+                  git ls-files -z -- ':(glob)**/mise.lock' > "$RUNNER_TEMP/locks"
+                  roots=()
+                  while IFS= read -r -d '' lock; do
+                      dir=.
+                      [[ $lock != */* ]] || dir=${lock%/*}
+                      case /$dir in
+                      */.config/mise) dir=$(dirname -- "$(dirname -- "$dir")") ;;
+                      */.config | */.mise | */mise) dir=$(dirname -- "$dir") ;;
+                      *) ;;
+                      esac
+                      roots+=("$dir")
+                  done < "$RUNNER_TEMP/locks"
+                  if ((${#roots[@]} == 0)); then
+                      echo "::notice::No mise.lock is tracked: nothing to relock"
+                      exit 0
+                  fi
+                  printf '%s\n' "${roots[@]}" | sort -u > "$RUNNER_TEMP/roots"
+                  echo "found=true" >> "$GITHUB_OUTPUT"
+
+            - name: Setup Toolchain
+              if: steps.roots.outputs.found == 'true'
+              uses: jdx/mise-action@v5.9.0
+              with:
+                  cache: false
+
+            # Each root's packages, as its lockfile says, so the links in its
+            # `conf.d/` resolve. No package's scripts run.
+            - name: Install the Packages
+              if: steps.roots.outputs.found == 'true'
+              env:
+                  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+              run: |
+                  while IFS= read -r root; do
+                      if [[ -f $root/bun.lock ]]; then
+                          (cd "$root" && mise exec -- bun install --frozen-lockfile --ignore-scripts)
+                      elif [[ -f $root/package-lock.json ]]; then
+                          (cd "$root" && mise exec -- npm ci --ignore-scripts)
+                      fi
+                  done < "$RUNNER_TEMP/roots"
+
+            - name: Prepare
+              if: steps.roots.outputs.found == 'true' && inputs.prepare != ''
+              env:
+                  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+                  PREPARE: ${{ inputs.prepare }}
+              run: bash -euo pipefail -c "$PREPARE"
+
+            # A `conf.d/` link left dangling would hide the tools it pins,
+            # and `mise lock` prune them from the lock, so one fails the job:
+            # `prepare` is for making what the packages' scripts would have.
+            - name: Lock
+              if: steps.roots.outputs.found == 'true'
+              env:
+                  MISE_GITHUB_TOKEN: ${{ github.token }}
+                  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+              run: |
+                  while IFS= read -r root; do
+                      dirs=()
+                      for dir in "$root"/.config/mise/conf.d "$root"/.mise/conf.d "$root"/mise/conf.d; do
+                          [[ ! -d $dir ]] || dirs+=("$dir")
+                      done
+                      if ((${#dirs[@]})); then
+                          dangling=$(find "${dirs[@]}" -xtype l)
+                          if [[ -n $dangling ]]; then
+                              echo "::error::These links resolve to nothing, so their tools would leave the lock; make them with the relock's prepare command:"
+                              echo "$dangling"
+                              exit 1
+                          fi
+                      fi
+                      echo "::group::mise lock in $root"
+                      (cd "$root" && mise lock)
+                      echo "::endgroup::"
+                  done < "$RUNNER_TEMP/roots"
+
+            # The patch carries the lockfiles and their pipx sidecars alone,
+            # base64-encoded, well within a job output's megabyte.
+            - name: Collect the Changes
+              id: collect
+              if: steps.roots.outputs.found == 'true'
+              run: |
+                  git ls-files -z --modified --deleted --others --exclude-standard -- \
+                      ':(glob)**/mise.lock' ':(glob)**/.config/mise/locks/**' ':(glob)**/.mise/locks/**' |
+                      xargs -0 -r git add -A --
+                  patch=$(git diff --cached --no-renames --binary | base64 -w 0)
+                  if [[ -z $patch ]]; then
+                      echo "::notice::Every lock is current"
+                      exit 0
+                  fi
+                  if ((${#patch} > 900000)); then
+                      echo "::error::The relock patch is too large to hand on: ${#patch} bytes"
+                      exit 1
+                  fi
+                  git diff --cached --stat
+                  echo "patch=$patch" >> "$GITHUB_OUTPUT"
+
+    push:
+        name: Push
+        needs: lock
+        if: needs.lock.outputs.patch != ''
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: write
+
+        outputs:
+            sha: ${{ steps.push.outputs.sha }}
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7.0.1
+              with:
+                  ref: ${{ github.head_ref }}
+                  persist-credentials: true
+
+            - name: Commit and Push
+              id: push
+              env:
+                  BRANCH: ${{ github.head_ref }}
+                  LOCKED: ${{ github.event.pull_request.head.sha }}
+                  PATCH: ${{ needs.lock.outputs.patch }}
+              run: |
+                  head=$(git rev-parse HEAD)
+                  if [[ $head != "$LOCKED" ]]; then
+                      echo "::notice::$BRANCH has moved on from $LOCKED: its own run relocks it"
+                      exit 0
+                  fi
+                  patch=$RUNNER_TEMP/relock.patch
+                  base64 -d <<<"$PATCH" > "$patch"
+                  git apply --numstat -z "$patch" > "$RUNNER_TEMP/relock.numstat"
+                  status=0
+                  while IFS= read -r -d '' record; do
+                      path=${record#*$'\t'*$'\t'}
+                      case /$path in
+                      */mise.lock | */.config/mise/locks/* | */.mise/locks/*) ;;
+                      *)
+                          echo "::error::The relock patch touches $path, which is no lockfile"
+                          status=1
+                          ;;
+                      esac
+                  done < "$RUNNER_TEMP/relock.numstat"
+                  ((status == 0)) || exit "$status"
+                  git apply --index "$patch"
+                  git -c user.name='github-actions[bot]' \
+                      -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                      commit -q -m 'build: Relock the tools' \
+                      -m 'mise lock, for the tools the bumped packages pin.'
+                  sha=$(git rev-parse HEAD)
+                  if git push origin "$sha:refs/heads/$BRANCH"; then
+                      echo "sha=$sha" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "::notice::$BRANCH has moved on: its own run relocks it"
+                  fi

@@ -11,15 +11,18 @@
 # Reusable: the checks every repository runs, behind one reference.
 #
 #   commitlint     lints the pushed or pull request commit messages
-#   header-sync    rewrites file headers and commits them
+#   relock         on a pull request from Dependabot, updates each tracked
+#                  mise.lock for the tools the bumped packages pin, and
+#                  commits it
+#   header-sync    rewrites file headers and commits them, after relock
 #   lint-format    generic lint and format checks of every file, after
-#                  header-sync and against the commit it pushed. With
+#                  header-sync and against the last commit either pushed. With
 #                  `check-lints: true`, as a repository built on
 #                  chewygumxx/shared-config sets, none, as its own `check`
 #                  runs them all; zsh still runs while its hk-config
 #                  predates the zsh step
 #   check          with `check: true`, the repository's own `check` script
-#                  (lint.yaml) against the commit header-sync pushed
+#                  (lint.yaml) against the last commit pushed
 #   metadata-sync  applies .repo-metadata.jsonc to the repository settings on
 #                  every push to the default branch and on workflow_dispatch,
 #                  so it fails visibly while the App secret or variable is
@@ -45,9 +48,9 @@
 #               metadata-private-key: ${{ secrets.METADATA_APP_PRIVATE_KEY }}
 #
 # Repository-specific jobs can follow with `needs: standard` and check out
-# `needs.standard.outputs.sha` to see the synced headers.
+# `needs.standard.outputs.sha` to see the relocked tools and synced headers.
 #
-# header-sync and metadata-sync write to GitHub, so neither runs under act
+# relock, header-sync and metadata-sync write to GitHub, so none runs under act
 # (the `act` mise task), whose default actor `nektos/act` no GitHub account
 # can be named. A job-level `if:` cannot read `env.ACT`.
 
@@ -60,6 +63,18 @@ on:
                 description: Lint commit messages
                 type: boolean
                 default: true
+            relock:
+                description: >-
+                    On a pull request from Dependabot, update and commit each
+                    tracked mise.lock
+                type: boolean
+                default: true
+            relock-prepare:
+                description: >-
+                    A command relock runs from the repository root once the
+                    packages are installed, before locking
+                type: string
+                default: ""
             header-sync:
                 description: Sync file headers
                 type: boolean
@@ -114,9 +129,9 @@ on:
         outputs:
             sha:
                 description: >-
-                    Commit pushed by header-sync, or empty when it pushed
-                    nothing; pass to actions/checkout as `ref`.
-                value: ${{ jobs.header-sync.outputs.sha }}
+                    Commit pushed by header-sync, or else by relock, or empty
+                    when neither pushed; pass to actions/checkout as `ref`.
+                value: ${{ jobs.header-sync.outputs.sha || jobs.relock.outputs.sha }}
             managed:
                 description: >-
                     "true" when the repository's lockfile resolves
@@ -154,36 +169,48 @@ jobs:
             pull-requests: read
         uses: $/.github/workflows/commitlint.yaml
 
+    relock:
+        if: inputs.relock && github.actor != 'nektos/act'
+        permissions:
+            contents: write
+        uses: $/.github/workflows/relock.yaml
+        with:
+            prepare: ${{ inputs.relock-prepare }}
+
+    # After relock, which it follows onto the branch, whether relock ran,
+    # pushed or failed.
     header-sync:
-        if: inputs.header-sync && github.actor != 'nektos/act'
+        needs: relock
+        if: ${{ !cancelled() && inputs.header-sync && github.actor != 'nektos/act' }}
         permissions:
             contents: write
         uses: $/.github/workflows/sync-header-metadata.yaml
 
-    # Runs whether header-sync succeeded, failed (e.g. a fork's pull request
-    # cannot be pushed to) or was switched off; only its ordering matters.
+    # Runs whether relock and header-sync succeeded, failed (e.g. a fork's
+    # pull request cannot be pushed to) or were switched off; only their
+    # ordering matters.
     lint-format:
-        needs: header-sync
+        needs: [relock, header-sync]
         if: ${{ !cancelled() && inputs.lint-format }}
         permissions:
             contents: read
         uses: $/.github/workflows/lint-format.yaml
         with:
-            ref: ${{ needs.header-sync.outputs.sha }}
+            ref: ${{ needs.header-sync.outputs.sha || needs.relock.outputs.sha }}
             editorconfig-args: ${{ inputs.editorconfig-args }}
             yaml: ${{ inputs.yaml }}
             emdash: ${{ inputs.emdash }}
             check-lints: ${{ inputs.check-lints }}
 
-    # Like lint-format, after header-sync and against the commit it pushed.
+    # Like lint-format, after header-sync and against the last commit pushed.
     check:
-        needs: header-sync
+        needs: [relock, header-sync]
         if: ${{ !cancelled() && inputs.check }}
         permissions:
             contents: read
         uses: $/.github/workflows/lint.yaml
         with:
-            ref: ${{ needs.header-sync.outputs.sha }}
+            ref: ${{ needs.header-sync.outputs.sha || needs.relock.outputs.sha }}
 
     metadata-sync:
         if: >-

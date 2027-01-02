@@ -1,5 +1,5 @@
 // vim:set expandtab shiftwidth=4 filetype=jsonc:
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: (0BSD OR CC0-1.0)
 
 //
 //
@@ -19,8 +19,7 @@
     "topics": ["github", "repository"],
     "license": {
         "filepath": "./LICENSE",
-        "spdx_id": "GPL-3.0-only",
-        "full_name": "GNU General Public License v3.0 only",
-        "url": "https://spdx.org/licenses/GPL-3.0-only"
+        "spdx_id": "(0BSD OR CC0-1.0)",
+        "full_name": "BSD Zero Clause License or Creative Commons Zero v1.0 Universal"
     }
 }

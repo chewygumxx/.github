@@ -1,0 +1,24 @@
+# vim:set expandtab shiftwidth=4 filetype=toml:
+# SPDX-License-Identifier: (0BSD OR CC0-1.0)
+
+#
+#
+# ~chewygumxx/.github.git
+# ::: :/REUSE.toml
+#
+#
+
+#
+# https://reuse.software/spec-3.3/
+#
+# The copyright and licence of every file, whether or not its header says
+# so. A file's own header still counts, unless an annotation below
+# overrides it. Each licence's text is in LICENSES/.
+#
+
+version = 1
+
+[[annotations]]
+path                    = "**"
+SPDX-FileCopyrightText  = "Contributors to .github"
+SPDX-License-Identifier = "(0BSD OR CC0-1.0)"

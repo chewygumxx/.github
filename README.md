@@ -268,7 +268,10 @@ act does not yet resolve the self-repository form `$/`
 ([nektos/act#6189](https://github.com/nektos/act/issues/6189)), so the task
 runs copies of this repository's trees in which `$/path` is
 `chewygumxx/.github/path@<ref>`, at the same ref: the working tree here, and
-for a caller, `ACT_GITHUB` or else each ref its workflow names, fetched.
+for a caller, `ACT_GITHUB` or else each ref its workflow names, fetched. The
+rewrite goes once an act release resolves `$/`, with
+[nektos/act#6285](https://github.com/nektos/act/pull/6285);
+[#38](https://github.com/chewygumxx/.github/issues/38) tracks it.
 
 ## Development
 

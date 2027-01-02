@@ -15,4 +15,4 @@ extends = [ "./node_modules/@chewygumxx/tombi-config/tombi.toml" ]
 
 # mise lock writes these, beside its lock.
 [files]
-exclude = [ ".config/mise/locks/**", ".mise/locks/**" ]
+exclude = [ "**/.config/mise/locks/**", "**/.mise/locks/**" ]

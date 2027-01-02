@@ -92,8 +92,9 @@ step. To try a change to a workflow or action first, `mise run act`
 runs `self-test` in Docker.
 
 The `self-test` workflow is this repository's CI, its own standard
-workflow. It syncs the file headers with the working tree's
-`sync-headers` action, runs the composite actions from the working tree
+workflow. On a Dependabot pull request it relocks the tools with the
+working tree's `relock.yaml`; it syncs the file headers with the working
+tree's `sync-headers` action, runs the composite actions from the working tree
 against this repository and against the fixture repositories
 `test/fixture.sh` makes, the reusable `commitlint.yaml` over the new
 commits and `lint.yaml`, which runs `mise run check --all` and with it
@@ -123,8 +124,9 @@ linters' versions from `@chewygumxx/hk-config`'s `tools.toml`, as
 `actions/.config/mise/mise.lock` records them. Never copy a configuration
 into this repository: change it in shared-config, release it, then bump
 the pin and, in `actions/` once `lib/link-tools.sh` has run, `mise lock`.
-Read the `composing-github-workflows` skill before writing a workflow or
-action.
+On Dependabot's pull requests, `self-test`'s relock job does the locking,
+for the repository's lock and the actions' alike. Read the
+`composing-github-workflows` skill before writing a workflow or action.
 
 ## Skills and Sources
 

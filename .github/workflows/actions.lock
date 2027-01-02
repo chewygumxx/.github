@@ -14,6 +14,9 @@ workflows:
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.9.0'
+    '.github/workflows/relock.yaml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.9.0'
     '.github/workflows/self-test.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'

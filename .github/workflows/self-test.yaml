@@ -38,11 +38,22 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    # As sync-header-metadata.yaml, with the working tree's action. It does
-    # not run under act, which cannot push.
+    # relock.yaml from the working tree, over both locks: the repository's
+    # and the composite actions'. Neither commits its `conf.d/` links, which
+    # the postinstall script and link-tools.sh make, so both run first.
+    relock:
+        permissions:
+            contents: write
+        uses: ./.github/workflows/relock.yaml
+        with:
+            prepare: bun run postinstall && actions/lib/link-tools.sh
+
+    # As sync-header-metadata.yaml, with the working tree's action, after
+    # relock. It does not run under act, which cannot push.
     header-sync:
+        needs: relock
         if: >-
-            github.actor != 'nektos/act' && (
+            !cancelled() && github.actor != 'nektos/act' && (
                 github.event_name != 'pull_request' ||
                 github.event.pull_request.head.repo.full_name == github.repository
             )
@@ -76,7 +87,7 @@ jobs:
               run: echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
     lint:
-        needs: header-sync
+        needs: [relock, header-sync]
         if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
         permissions:
@@ -86,7 +97,7 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v7.0.1
               with:
-                  ref: ${{ needs.header-sync.outputs.sha }}
+                  ref: ${{ needs.header-sync.outputs.sha || needs.relock.outputs.sha }}
                   persist-credentials: false
 
             - name: Detect
@@ -264,13 +275,13 @@ jobs:
         uses: ./.github/workflows/commitlint.yaml
 
     check:
-        needs: header-sync
+        needs: [relock, header-sync]
         if: ${{ !cancelled() }}
         permissions:
             contents: read
         uses: ./.github/workflows/lint.yaml
         with:
-            ref: ${{ needs.header-sync.outputs.sha }}
+            ref: ${{ needs.header-sync.outputs.sha || needs.relock.outputs.sha }}
 
     # On a push to main that passes, Release Please proposes the next
     # version from the Conventional Commits since the last, or, once its pull

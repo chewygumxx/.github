@@ -11,8 +11,9 @@ Shared GitHub configuration for `chewygumxx` repositories.
 
 ## Standard workflow
 
-Most repositories need only `standard.yaml`. It lints commit messages, syncs
-file headers, then runs the generic lint and format checks and, with
+Most repositories need only `standard.yaml`. It lints commit messages,
+relocks a Dependabot pull request's tools, syncs file headers, then runs the
+generic lint and format checks and, with
 `check: true`, the repository's own `check` script against the synced commit,
 and applies `.repo-metadata.jsonc` on every push to the default branch or
 `workflow_dispatch`, refusing a file whose `slug` names another repository.
@@ -61,14 +62,39 @@ lockfile resolving hk-config does not prove it, as a repository may take a
 subset of the steps.
 
 Repository-specific jobs follow with `needs: standard`. The `sha` output is the
-commit the header sync pushed, if any; `managed` is `"true"` when the lockfile
-resolves hk-config; the `actions`, `shell`, `zsh`, `toml`, `yaml` and
-`editorconfig` outputs report which kinds of file the repository tracks.
-`cancel-in-progress: false` stops a newer run cancelling the header sync
-part-way through its commit. A managed repository whose `standard` leaves
-`check-lints` off gets a notice to set it, if its `check` runs the lint steps.
-Agents composing a workflow have the `composing-github-workflows` skill of
-`@chewygumxx/jactionlint-config`.
+last commit the relock or the header sync pushed, if any; `managed` is
+`"true"` when the lockfile resolves hk-config; the `actions`, `shell`, `zsh`,
+`toml`, `yaml` and `editorconfig` outputs report which kinds of file the
+repository tracks. `cancel-in-progress: false` stops a newer run cancelling
+the header sync part-way through its commit. A managed repository whose
+`standard` leaves `check-lints` off gets a notice to set it, if its `check`
+runs the lint steps. Agents composing a workflow have the
+`composing-github-workflows` skill of `@chewygumxx/jactionlint-config`.
+
+### Relocking Dependabot's pull requests
+
+A repository that tracks a `mise.lock` and enforces it, with
+`[tool_config] locked = true`, installs a tool only as the lock records it.
+A bump of a configuration package can move the tools that package pins, and
+Dependabot does not run mise, so its pull request would fail until someone
+ran `mise lock`. On a pull request Dependabot opens from a branch of the
+repository, the `relock` job does: it installs the packages, without their
+scripts, runs `mise lock` in each root that has a tracked `mise.lock`, and
+commits any change to the lockfiles and their pipx sidecars, as
+`build: Relock the tools`. The rest of the run checks that commit. Like the
+header sync's, it starts no run of its own, as GITHUB_TOKEN's pushes never
+do, and Dependabot no longer rebases the branch: comment
+`@dependabot recreate` for a fresh one, which is relocked in turn.
+
+The lock runs with a read-only token, as the bumped packages' configuration
+is read; a second job, which runs none of it, pushes the patch, and only if
+it touches nothing but lockfiles. `relock-prepare` is a command to run from
+the repository root before the lock, for a root whose configuration needs
+more than its packages, such as a `conf.d/` link a package script would
+have made: the job fails rather than lock with a link that resolves to
+nothing, which would drop that link's tools from the lock. This repository
+links its own with its `postinstall` script, and `actions/`'s with
+`actions/lib/link-tools.sh`. `relock: false` switches it off.
 
 ## Reusable workflows
 
@@ -78,6 +104,7 @@ Triggers, `permissions` and `concurrency` belong to the caller.
 | --------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------- |
 | `standard.yaml`             | all of the below, `lint.yaml` only with `check: true`                                            | the union of the below                  |
 | `commitlint.yaml`           | commitlint over the pushed or pull request commit range                                          | `contents: read`, `pull-requests: read` |
+| `relock.yaml`               | `mise lock` on Dependabot's pull requests, then commits the result; outputs `sha`                | `contents: write`                       |
 | `sync-header-metadata.yaml` | `actions/sync-headers`, then commits the result; outputs `sha`                                   | `contents: write`                       |
 | `sync-repo-metadata.yaml`   | applies `.repo-metadata.jsonc` to repository settings                                            | input `client-id`, secret `private-key` |
 | `lint-format.yaml`          | the lint actions below, one job per kind of file; only zsh with `check-lints`                    | `contents: read`                        |
@@ -130,7 +157,7 @@ versions `@chewygumxx/hk-config`'s `tools.toml` pins, shuck included, the same
 pin hk-config's zsh step runs, with the URLs and checksums
 `actions/.config/mise/mise.lock` records. Neither reads the caller's
 `mise.toml`, so every repository lints with the same versions. Dependabot
-updates the packages.
+updates the packages, and `self-test`'s relock job the lock to match.
 
 A repository's own configuration of a linter takes precedence, as locally.
 Without one, each action takes the shared package hk-config's step would:
@@ -234,8 +261,9 @@ moves, `mise run --no-cache act` runs a fresh copy that once, and leaves the
 cached one as it was; run `mise cache clear` to replace that, or set
 `MISE_TASK_REMOTE_NO_CACHE=1` to fetch the task on every run.
 
-`header-sync` and `metadata-sync` write to GitHub, so they skip themselves
-under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
+`relock`, `header-sync` and `metadata-sync` write to GitHub, so they skip
+themselves under act, whose actor is `nektos/act`. Every other job runs as it
+would in CI.
 act does not yet resolve the self-repository form `$/`
 ([nektos/act#6189](https://github.com/nektos/act/issues/6189)), so the task
 runs copies of this repository's trees in which `$/path` is

@@ -16,7 +16,7 @@
     "type": "module",
     "scripts": {
         "check": "mise run check --all",
-        "postinstall": "mkdir -p .config/mise/conf.d && cd .config/mise/conf.d && ln -sfn ../../../node_modules/@chewygumxx/hk-config/tools.toml 40-cgxx-hk.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/std.task.toml 50-cgxx-std.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/validate.task.toml 60-cgxx-validate.toml && ln -sfn ../../../node_modules/@chewygumxx/vendir-config/tasks.toml 70-cgxx-vendir.toml && ln -sfn ../../../node_modules/@chewygumxx/worktrunk-config/tools.toml 70-cgxx-worktrunk.toml",
+        "postinstall": "mkdir -p .config/mise/conf.d && cd .config/mise/conf.d && ln -sfn ../../../node_modules/@chewygumxx/hk-config/tools.toml 40-cgxx-hk.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/std.task.toml 50-cgxx-std.toml && ln -sfn ../../../node_modules/@chewygumxx/mise-tasks-config/validate.task.toml 60-cgxx-validate.toml && ln -sfn ../../../node_modules/@chewygumxx/vendor-source/tasks.toml 70-cgxx-vendor.toml && ln -sfn ../../../node_modules/@chewygumxx/worktrunk-config/tools.toml 70-cgxx-worktrunk.toml",
         "prepare": "! command -v mise > /dev/null || mise run --quiet skills"
     },
     "config": {
@@ -25,11 +25,11 @@
         }
     },
     "devDependencies": {
-        "@chewygumxx/agentic-library": "0.3.0",
-        "@chewygumxx/build-config": "0.3.10",
-        "@chewygumxx/common-config": "0.4.1",
-        "@chewygumxx/doc-config": "0.1.0",
-        "@chewygumxx/validate-config": "0.3.11"
+        "@chewygumxx/agentic-library": "0.4.1",
+        "@chewygumxx/build-config": "0.5.0",
+        "@chewygumxx/common-config": "0.5.4",
+        "@chewygumxx/doc-config": "0.2.1",
+        "@chewygumxx/validate-config": "0.4.6"
     },
     "engines": {
         "bun": ">=1.4"

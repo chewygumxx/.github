@@ -1,0 +1,95 @@
+# Written by `cgxx-vendor update`, which `mise run vendor` runs; never
+# edit it by hand. One chezmoi `archive` entry per directory of vendor/:
+# the GitHub archive of the commit the source's ref resolved to, with its
+# SHA-256 and size. `git`, `ref` and `commit` are this tool's own, and
+# chezmoi ignores them. `cgxx-vendor restore`, which setup runs, reads it.
+
+["checkout"]
+type            = "archive"
+url             = "https://github.com/actions/checkout/archive/3d3c42e5aac5ba805825da76410c181273ba90b1.tar.gz"
+checksum.sha256 = "b59292069298c7be5ffd9c636431a229faff70ece00e0c24fd31baeb7b309fa3"
+checksum.size   = 476180
+stripComponents = 1
+git             = "https://github.com/actions/checkout"
+ref             = "v7"
+commit          = "3d3c42e5aac5ba805825da76410c181273ba90b1"
+
+["chewygumxx-github"]
+type            = "archive"
+url             = "https://github.com/chewygumxx/.github/archive/640bc71688437bfdcc71077148dd191674d58126.tar.gz"
+checksum.sha256 = "2351ddccaf66fb5850ba0048e132f5afbf5e06ac013a6f44ce1b81630c343e77"
+checksum.size   = 131548
+stripComponents = 1
+git             = "https://github.com/chewygumxx/.github"
+ref             = "v1"
+commit          = "640bc71688437bfdcc71077148dd191674d58126"
+
+["chezmoi"]
+type            = "archive"
+url             = "https://github.com/twpayne/chezmoi/archive/2f68f47e745f69f78c137f46d4abe29230b74aa1.tar.gz"
+checksum.sha256 = "5101e9e9500bcd8aac47927a4b5f7cfa50ab940ae6f95f02ff4aa328e821d81b"
+checksum.size   = 2611283
+stripComponents = 1
+git             = "https://github.com/twpayne/chezmoi"
+ref             = "v2.74.1"
+commit          = "2f68f47e745f69f78c137f46d4abe29230b74aa1"
+
+["hk"]
+type            = "archive"
+url             = "https://github.com/jdx/hk/archive/7beec88a9bf6a2214910709f5dde9c6447ebc71f.tar.gz"
+checksum.sha256 = "370e603d81be6e7ab932141c0ec530f597c3885dcc50a6ef2d1cab839f9221b3"
+checksum.size   = 8362757
+stripComponents = 1
+git             = "https://github.com/jdx/hk"
+ref             = "v2.14.0"
+commit          = "7beec88a9bf6a2214910709f5dde9c6447ebc71f"
+
+["jactionlint"]
+type            = "archive"
+url             = "https://github.com/jdx/jactionlint/archive/78d575f30adb2ba976bff105df28d1c152f2b14e.tar.gz"
+checksum.sha256 = "96150220b86db3391e6681477f52884b65027905179914e02dcf37bd8f4c5065"
+checksum.size   = 4266492
+stripComponents = 1
+git             = "https://github.com/jdx/jactionlint"
+ref             = "v2.7.1"
+commit          = "78d575f30adb2ba976bff105df28d1c152f2b14e"
+
+["mise"]
+type            = "archive"
+url             = "https://github.com/jdx/mise/archive/9d5aec80ebfbf8856c9fd035725c0dc317263f1b.tar.gz"
+checksum.sha256 = "091e94564a54932bdd6641f3b8471c805a0542103a1630af6b77c22ec7395c5f"
+checksum.size   = 41004392
+stripComponents = 1
+git             = "https://github.com/jdx/mise"
+ref             = "v2026.11.6"
+commit          = "9d5aec80ebfbf8856c9fd035725c0dc317263f1b"
+
+["mise-action"]
+type            = "archive"
+url             = "https://github.com/jdx/mise-action/archive/138657d3802327733c2c415677eb495ff96a46ca.tar.gz"
+checksum.sha256 = "2a82df0c6177ae46af5a318a506b3189752ce4909da5fca71978bf01415476f9"
+checksum.size   = 3569894
+stripComponents = 1
+git             = "https://github.com/jdx/mise-action"
+ref             = "v5"
+commit          = "138657d3802327733c2c415677eb495ff96a46ca"
+
+["usage"]
+type            = "archive"
+url             = "https://github.com/jdx/usage/archive/8264d80d23aa8045357837d0530b9217f5abd66f.tar.gz"
+checksum.sha256 = "d6976680a08d2b4c9682db0056c717485e57201597ed916fa7c88aecbcf85d5a"
+checksum.size   = 3322220
+stripComponents = 1
+git             = "https://github.com/jdx/usage"
+ref             = "v7.4.1"
+commit          = "8264d80d23aa8045357837d0530b9217f5abd66f"
+
+["worktrunk"]
+type            = "archive"
+url             = "https://github.com/max-sixty/worktrunk/archive/da19a7ac8fc58b33e49ae840e5bb24f4de0661cc.tar.gz"
+checksum.sha256 = "d6a8de3bee203789b53a8a082fdcb15e16d42aadfd5250a4a77f19525fc4b65a"
+checksum.size   = 4232949
+stripComponents = 1
+git             = "https://github.com/max-sixty/worktrunk"
+ref             = "v0.83.0"
+commit          = "da19a7ac8fc58b33e49ae840e5bb24f4de0661cc"

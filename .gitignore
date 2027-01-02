@@ -16,8 +16,8 @@
 *.cache/
 *.tmp/
 
-# The source of dependencies, which vendir syncs for agents to read
-vendor/
+# The source of dependencies, restored from the vendor lock for agents
+/vendor/
 
 node_modules/
 *.tgz

@@ -245,6 +245,11 @@ cached one as it was; run `mise cache clear` to replace that, or set
 
 `header-sync` and `metadata-sync` write to GitHub, so they skip themselves
 under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
+act does not yet resolve the self-repository form `$/`
+([nektos/act#6189](https://github.com/nektos/act/issues/6189)), so it refuses
+`standard.yaml`, `lint-format.yaml` and `sync-header-metadata.yaml`, which use
+it; `self-test`, which runs the working tree's `./actions`, and a caller's
+jobs that call `lint.yaml` or `commitlint.yaml` alone still run.
 
 ## Development
 
@@ -262,21 +267,25 @@ comes from the collections of
 
 ## Versioning
 
-Callers pin a major tag such as `@v1`. Each release is also tagged `vX.Y.Z`,
-with its notes on GitHub, so a caller can see what changed. Pinning one fixes
-the workflow called, but not what it calls in turn: the workflows and actions
-reference one another at the major tag, so they follow its moves.
-Compatible changes move the major tag forward, so every caller picks them up on
-its next run; breaking changes get a new major tag, and callers opt in by
-editing the reference.
+Callers pin a major tag such as `@v1`, or a release's full commit ID. Each
+release is also tagged `vX.Y.Z`, with its notes on GitHub, so a caller can see
+what changed. Compatible changes move the major tag forward, so every caller
+on it picks them up on its next run; breaking changes get a new major tag, and
+callers opt in by editing the reference.
+
+Whatever the caller pins, it gets one consistent set. The workflows reach this
+repository's other workflows and its actions by the self-repository form,
+`$/.github/workflows/lint.yaml` and `$/actions/detect`, which GitHub resolves
+in this repository at the commit that runs, so a caller pinning a commit runs
+that commit's workflows and actions throughout. Every other action is pinned,
+direct and transitive, by `.github/workflows/actions.lock`, which GitHub reads
+for the workflows this repository defines, whichever repository calls them;
+`self-test` verifies it.
 
 Release Please proposes each release from the Conventional Commits since the
 last. Once its pull request merges and `self-test` passes on `main`, the
 `release` job tags the release and moves the major tag to it. It acts as the
 Release Please App, and is skipped until the `RELEASE_APP_CLIENT_ID` variable
 and `RELEASE_APP_PRIVATE_KEY` secret are set.
-
-The workflows reference the actions and each other at `@v1` as well, so one tag
-always names a consistent set.
 
 <!-- vim:set expandtab shiftwidth=2 filetype=markdown foldlevel=3: -->

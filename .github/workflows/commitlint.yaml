@@ -33,13 +33,13 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   fetch-depth: 0
                   persist-credentials: false
 
             - name: Setup Toolchain
-              uses: jdx/mise-action@v5
+              uses: jdx/mise-action@v5.9.0
 
             # bun.lock means Bun; package-lock.json means npm. Both, or
             # neither, is an error, not a guess.
@@ -69,7 +69,7 @@ jobs:
                   fi
 
             - name: Cache Packages
-              uses: actions/cache@v6
+              uses: actions/cache@v6.1.0
               with:
                   path: ${{ steps.pm.outputs.cache }}
                   key: ${{ steps.pm.outputs.name }}-${{ runner.os }}-${{ hashFiles(steps.pm.outputs.lockfile) }}

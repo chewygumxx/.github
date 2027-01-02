@@ -140,14 +140,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   persist-credentials: false
 
             - name: Detect
               id: detect
-              uses: chewygumxx/.github/actions/detect@v1
+              uses: $/actions/detect
 
             - name: Note Duplicate Lints
               if: steps.detect.outputs.managed == 'true' && !inputs.check-lints
@@ -177,14 +177,14 @@ jobs:
             # History only to diff against a base. Written this way round, as
             # `&& 0 ||` would take 0 as false and always give 1.
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint Workflows
-              uses: chewygumxx/.github/actions/lint-actions@v1
+              uses: $/actions/lint-actions
               with:
                   base: ${{ needs.detect.outputs.base }}
 
@@ -195,14 +195,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint Shell Scripts
-              uses: chewygumxx/.github/actions/lint-shell@v1
+              uses: $/actions/lint-shell
               with:
                   base: ${{ needs.detect.outputs.base }}
 
@@ -215,14 +215,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint Zsh
-              uses: chewygumxx/.github/actions/lint-zsh@v1
+              uses: $/actions/lint-zsh
               with:
                   base: ${{ needs.detect.outputs.base }}
 
@@ -233,14 +233,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint TOML
-              uses: chewygumxx/.github/actions/lint-toml@v1
+              uses: $/actions/lint-toml
               with:
                   base: ${{ needs.detect.outputs.base }}
 
@@ -251,14 +251,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint YAML
-              uses: chewygumxx/.github/actions/lint-yaml@v1
+              uses: $/actions/lint-yaml
               with:
                   base: ${{ needs.detect.outputs.base }}
 
@@ -269,14 +269,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint EditorConfig
-              uses: chewygumxx/.github/actions/lint-editorconfig@v1
+              uses: $/actions/lint-editorconfig
               with:
                   base: ${{ needs.detect.outputs.base }}
                   args: ${{ inputs.editorconfig-args }}
@@ -288,13 +288,13 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@v7.0.1
               with:
                   ref: ${{ inputs.ref }}
                   fetch-depth: ${{ needs.detect.outputs.base == '' && 1 || 0 }}
                   persist-credentials: false
 
             - name: Lint Em Dashes
-              uses: chewygumxx/.github/actions/lint-emdash@v1
+              uses: $/actions/lint-emdash
               with:
                   base: ${{ needs.detect.outputs.base }}

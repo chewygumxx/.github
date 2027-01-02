@@ -28,9 +28,16 @@ updates:
               patterns: ["*"]
               update-types: ["minor", "patch"]
 
+    # The workflows' actions, and the composite actions' under actions/:
+    # a directory other than `/` is scanned for its action.yml. Dependabot
+    # regenerates .github/workflows/actions.lock's entries in the pull
+    # request of each bump, once a release has settled for three days, and
+    # `self-test`'s actions-lock job checks them.
     - package-ecosystem: github-actions
-      directory: /
+      directories: ["/", "/actions/*"]
       schedule:
           interval: weekly
+      cooldown:
+          default-days: 3
       commit-message:
           prefix: ci

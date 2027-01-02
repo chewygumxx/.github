@@ -18,6 +18,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.5.0'
         - 'googleapis/release-please-action@v5.0.4'
+        - 'jdx/mise-action@v5.9.0'
         - 'stefanzweifel/git-auto-commit-action@v7.3.1'
     '.github/workflows/standard.yaml': []
     '.github/workflows/sync-header-metadata.yaml':

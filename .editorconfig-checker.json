@@ -1,4 +1,5 @@
 {
+    "Exclude": ["(^|/)LICENSES/"],
     "Disable": {
         "IndentSize": true
     }

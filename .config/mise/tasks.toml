@@ -14,7 +14,7 @@
 #
 # This repository's own tasks. The standard ones ship with the configuration
 # packages, linked into conf.d/: install, setup, lint, format, test, check,
-# commit, skills, vendir, release:as, words:add and act. A task here of the
+# commit, skills, vendor, release:as, words:add and act. A task here of the
 # same name replaces the shipped one.
 #
 

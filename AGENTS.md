@@ -48,7 +48,7 @@ not a script elsewhere, to change what a task does.
 | Releases               |                         | Release Please, then `self-test` moves `v1`        | `.config/release-please.json`               |
 | Spelling               | `words:add`             | CSpell                                             | `.config/cspell.json`                       |
 | Agent skills           | `skills`                | the skills CLI                                     | `skills-lock.json`                          |
-| Dependency source      | `vendir`                | vendir, into `vendor/`                             | `.config/vendir.yml`                        |
+| Dependency source      | `vendor`                | chezmoi, from archives, into `vendor/`             | `.config/vendor.lock.toml`                  |
 | Worktrees              |                         | worktrunk, running `mise install` in each          | `.config/overlay/wt.toml`                   |
 | Linting callers        |                         | the composite actions, by shared-config's packages | `actions/package.json`, `actions/mise.toml` |
 

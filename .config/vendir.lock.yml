@@ -50,6 +50,13 @@ directories:
                 tags:
                     - v7.4.1
             path: usage
+          - configDigest: 5b3b23106047efdad5497ea2086751c7912df369df50211eca4a9151d356005f
+            git:
+                commitTitle: Bump imgpkg to v0.49.2 (#485)...
+                sha: 59333f3d2e0afd64376c839d201436e5e788cc3e
+                tags:
+                    - v0.47.0
+            path: vendir
           - configDigest: 20ea4aeb8fb4692da01eedf385f0f3dfe5e11771f370a9739678880231cfb278
             git:
                 commitTitle: Release v0.83.0 (#4874)

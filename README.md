@@ -234,9 +234,10 @@ file        = "git::https://github.com/chewygumxx/.github.git//tasks/act?ref=v1"
 ```
 
 The task runs `.github/workflows/ci.yaml`, or the workflow `ACT_WORKFLOW`
-names; this repository runs `self-test.yaml` against its own checkout in place
-of `v1`. Set `ACT_GITHUB` to a local checkout of this repository to try a
-caller against an unreleased change.
+names; this repository runs `self-test.yaml` against its own working tree.
+Set `ACT_GITHUB` to a local checkout of this repository to try a caller
+against an unreleased change: it stands in for every ref of this repository
+the caller's workflow names.
 
 mise keeps its first copy of the task until `mise cache clear`. After `v1`
 moves, `mise run --no-cache act` runs a fresh copy that once, and leaves the
@@ -246,10 +247,10 @@ cached one as it was; run `mise cache clear` to replace that, or set
 `header-sync` and `metadata-sync` write to GitHub, so they skip themselves
 under act, whose actor is `nektos/act`. Every other job runs as it would in CI.
 act does not yet resolve the self-repository form `$/`
-([nektos/act#6189](https://github.com/nektos/act/issues/6189)), so it refuses
-`standard.yaml`, `lint-format.yaml` and `sync-header-metadata.yaml`, which use
-it; `self-test`, which runs the working tree's `./actions`, and a caller's
-jobs that call `lint.yaml` or `commitlint.yaml` alone still run.
+([nektos/act#6189](https://github.com/nektos/act/issues/6189)), so the task
+runs copies of this repository's trees in which `$/path` is
+`chewygumxx/.github/path@<ref>`, at the same ref: the working tree here, and
+for a caller, `ACT_GITHUB` or else each ref its workflow names, fetched.
 
 ## Development
 
